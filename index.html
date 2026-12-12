@@ -923,12 +923,7 @@ function saveItem(id, day, idx) {
 }
 function delItem(id, idx) { var t = tripById(id); t.items.splice(idx, 1); saveTrips(); closeSheet(); route(); }
 
-// ---------- ล็อก: ทริปที่เตรียมไว้ล็อกรหัสไว้บนเว็บ (รหัสเดียวกับแอป Mon) ----------
-function fromB64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-function toB64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
-function decryptWith(key, enc) {
-  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(enc.iv) }, key, fromB64(enc.ct)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
-}
+// ---------- ทริปที่เตรียมไว้ ----------
 function mergeSeed(seed) {
   var done = load('seeded', []);
   seed.forEach(function (s) { if (done.indexOf(s.id) < 0 && !tripById(s.id)) { trips.push(s); done.push(s.id); } });
@@ -936,35 +931,7 @@ function mergeSeed(seed) {
 }
 function boot() {
   route();
-  fetch('data.enc.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (enc) {
-    var k = load('trip-key', null);
-    if (k && k.salt === enc.salt) {
-      return crypto.subtle.importKey('raw', fromB64(k.k), 'AES-GCM', false, ['decrypt']).then(function (key) { return decryptWith(key, enc); })
-        .then(function (d) { mergeSeed(d); route(); });
-    }
-    if (LS.getItem('skip-lock') === enc.salt) return;
-    askPw(enc);
-  }).catch(function () {});
-}
-function askPw(enc) {
-  var d = document.createElement('div'); d.className = 'lock';
-  d.innerHTML = '<img src="apple-touch-icon.png" alt=""><div style="font-size:24px;font-weight:700">' + T('เที่ยว') + '</div><div style="opacity:.85;margin-top:4px">' + T('ใส่รหัส 6 ตัว (รหัสเดียวกับแอป Mon) เพื่อโหลดทริปที่เตรียมไว้') + '</div>' +
-    '<input id="pw" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div id="pwmsg" class="small" style="min-height:20px"></div><button id="skip">' + T('ข้าม ใช้แบบไม่มีทริปที่เตรียมไว้') + '</button>';
-  document.body.appendChild(d);
-  var pw = d.querySelector('#pw'), msg = d.querySelector('#pwmsg');
-  d.querySelector('#skip').onclick = function () { LS.setItem('skip-lock', enc.salt); d.remove(); };
-  pw.focus();
-  pw.oninput = function () {
-    if (pw.value.length < 6) return;
-    msg.textContent = T('กำลังเปิด…');
-    crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']).then(function (base) {
-      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
-    }).then(function (key) {
-      return decryptWith(key, enc).then(function (data) {
-        return crypto.subtle.exportKey('raw', key).then(function (raw) { save('trip-key', { salt: enc.salt, k: toB64(raw) }); mergeSeed(data); d.remove(); route(); });
-      });
-    }).catch(function () { msg.textContent = T('รหัสไม่ถูก'); pw.value = ''; pw.className = ''; void pw.offsetWidth; pw.className = 'err'; });
-  };
+  fetch('trips.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { mergeSeed(d); route(); }).catch(function () {});
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
