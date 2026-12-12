@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เที่ยว">
+<meta name="theme-color" content="#12336b">
+<title>เที่ยว</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="i18n.js"></script>
+<script src="apps.js"></script>
+<script src="phrases.js"></script>
+<style>
+/* iOS 12 ไม่มี flex gap → ใช้ margin แทน */
+:root { --brand: #12336b; --line: #e6e8ec; --sub: #6b7280; --bg: #f5f6f8; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: #111; font: 16px/1.4 -apple-system, "Helvetica Neue", "Thonburi", sans-serif; }
+a { color: var(--brand); text-decoration: none; }
+button { font: inherit; border: 0; background: none; color: var(--brand); cursor: pointer; padding: 0; }
+input, select, textarea { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #111; -webkit-appearance: none; }
+textarea { resize: none; }
+#app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); min-height: 100vh; }
+header { position: sticky; top: 0; z-index: 500; background: rgba(245,246,248,.94); -webkit-backdrop-filter: blur(12px); padding: calc(10px + env(safe-area-inset-top)) 16px 8px; display: flex; align-items: center; }
+header h1 { font-size: 26px; margin: 0; flex: 1; letter-spacing: -.3px; }
+header .back { font-size: 17px; margin-right: 8px; }
+.icon-btn { font-size: 15px; padding: 6px 10px; border-radius: 16px; background: #fff; border: 1px solid var(--line); margin-left: 6px; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 600; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex: 1; padding: 7px 0 6px; color: #9aa0a8; font-size: 11px; }
+nav button b { display: block; font-size: 21px; line-height: 26px; font-weight: normal; }
+nav button.on { color: var(--brand); }
+.pad { padding: 0 16px; }
+.sec { margin: 18px 0 8px; font-size: 13px; color: var(--sub); text-transform: uppercase; letter-spacing: .3px; }
+.card { background: #fff; border-radius: 14px; border: 1px solid var(--line); }
+.muted { color: var(--sub); font-size: 14px; }
+.small { font-size: 13px; }
+.row { display: flex; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { display: inline-block; background: var(--brand); color: #fff; border-radius: 10px; padding: 10px 16px; font-weight: 600; text-align: center; }
+.btn.line { background: #fff; color: var(--brand); border: 1px solid var(--line); }
+.btn.mini { padding: 5px 10px; font-size: 13px; border-radius: 8px; font-weight: 500; }
+.btn.block { display: block; width: 100%; }
+.chip { display: inline-block; padding: 6px 12px; border-radius: 16px; background: #fff; border: 1px solid var(--line); margin: 0 6px 6px 0; font-size: 14px; color: #111; }
+.chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+/* ปก */
+.cover { position: relative; border-radius: 16px; overflow: hidden; background: #c9d3e3 center/cover no-repeat; color: #fff; display: block; }
+.cover .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; background: linear-gradient(transparent, rgba(0,0,0,.62)); }
+.cover .txt { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+.cover .name { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.cover .meta { font-size: 14px; opacity: .92; margin-top: 2px; }
+.cover .cd { display: inline-block; background: #fff; color: var(--brand); font-size: 13px; font-weight: 600; border-radius: 12px; padding: 3px 10px; margin-bottom: 8px; }
+.cover .cap { position: absolute; top: 10px; right: 10px; font-size: 12px; background: rgba(0,0,0,.45); border-radius: 10px; padding: 3px 8px; }
+.cover img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .8s; }
+/* วัน */
+.days { display: flex; overflow-x: auto; padding: 4px 16px 4px; -webkit-overflow-scrolling: touch; }
+.days button { flex: none; width: 58px; margin-right: 8px; padding: 6px 0; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: #111; text-align: center; font-size: 12px; }
+.days button big { display: block; font-size: 19px; font-weight: 600; }
+.days button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.map { height: 200px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); z-index: 1; }
+.pin { width: 24px; height: 24px; border-radius: 12px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; line-height: 22px; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+/* ไทม์ไลน์ */
+.tl { display: flex; }
+.tl .rail { width: 34px; flex: none; position: relative; }
+.tl .num { width: 26px; height: 26px; border-radius: 13px; background: var(--brand); color: #fff; font-size: 13px; font-weight: 700; text-align: center; line-height: 26px; position: relative; z-index: 1; margin-top: 12px; }
+.tl .rail:after { content: ""; position: absolute; left: 12px; top: 12px; bottom: 0; width: 2px; background: #d5dbe6; }
+.tl.last .rail:after { display: none; }
+.tl .body { flex: 1; min-width: 0; margin: 6px 0; padding: 10px 12px; display: flex; }
+.tl .time { color: var(--brand); font-weight: 700; font-size: 14px; }
+.tl .title { font-weight: 600; margin: 1px 0 2px; }
+.tl .note { color: #b45309; font-size: 13px; margin-top: 4px; }
+.photo { width: 84px; height: 84px; border-radius: 10px; margin-left: 10px; flex: none; background: #eef1f5 center/cover no-repeat; }
+.gap { margin-left: 34px; font-size: 12px; color: var(--sub); padding: 2px 0; }
+.gap span { background: #eef1f5; border-radius: 10px; padding: 2px 8px; }
+.gap.bad span { background: #fde8e8; color: #b91c1c; }
+.done .title, .done .time { color: #a0a6ae; text-decoration: line-through; }
+/* แนะนำ */
+.pop { font-size: 12px; font-weight: 600; }
+.list .it { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); color: #111; }
+.list .it:last-child { border-bottom: 0; }
+.list .ph { width: 92px; height: 70px; border-radius: 10px; flex: none; margin: 0 12px 0 10px; background: #eef1f5 center/cover no-repeat; }
+.next { background: var(--brand); color: #fff; border-radius: 16px; padding: 16px; }
+.next .lbl { font-size: 12px; opacity: .8; text-transform: uppercase; }
+.next .t { font-size: 20px; font-weight: 700; margin: 2px 0 6px; }
+.next .btn { background: #fff; color: var(--brand); }
+.warn { background: #fde8e8; color: #b91c1c; border-radius: 10px; padding: 8px 10px; font-size: 14px; margin-top: 8px; }
+.seg { display: flex; background: #e7eaef; border-radius: 10px; padding: 2px; margin: 4px 16px 12px; }
+.seg button { flex: 1; padding: 7px 0; border-radius: 8px; color: #111; font-size: 14px; }
+.seg button.on { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+.apps { display: flex; flex-wrap: wrap; }
+.apps a { width: 33.33%; text-align: center; color: #111; font-size: 13px; padding: 8px 4px; }
+.apps img, .apps i { width: 60px; height: 60px; border-radius: 14px; display: block; margin: 0 auto 4px; background: #e7eaef; }
+.apps small { display: block; color: var(--sub); font-size: 11px; }
+.sheet { position: fixed; z-index: 900; left: 0; right: 0; bottom: 0; top: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; }
+.sheet > div { background: var(--bg); width: 100%; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 90vh; overflow-y: auto; }
+.lock { position: fixed; inset: 0; top: 0; left: 0; right: 0; bottom: 0; z-index: 1000; background: var(--brand); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.lock img { width: 96px; height: 96px; border-radius: 22px; margin-bottom: 14px; }
+.lock input { max-width: 220px; text-align: center; font-size: 26px; letter-spacing: 10px; margin: 18px 0 10px; }
+.lock .err { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.lock button { color: #fff; opacity: .75; font-size: 14px; margin-top: 10px; }
+.qg { display: flex; flex-wrap: wrap; margin: 4px -5px 14px; }
+.qg a, .qg div.c { width: calc(50% - 10px); margin: 5px; padding: 12px; min-height: 76px; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: #111; }
+.qg b { display: block; color: var(--brand); font-size: 13px; }
+.qg big { display: block; font-size: 20px; font-weight: 700; }
+.empty { text-align: center; color: var(--sub); padding: 40px 20px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<script>
+'use strict';
+// ---------- ข้อมูลในเครื่อง ----------
+var LS = window.localStorage;
+function load(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { LS.setItem(k, JSON.stringify(v)); }
+var trips = load('trips', []);
+var doneMap = load('done', {});
+var lang = LS.getItem('lang') || 'th';
+var LOCALE = { th: 'th-TH', en: 'en-GB', 'zh-Hans': 'zh-CN', ja: 'ja-JP', nl: 'nl-NL', ko: 'ko-KR' };
+var LANGS = [['th', 'ไทย'], ['en', 'English'], ['zh-Hans', '中文'], ['ja', '日本語'], ['nl', 'Nederlands'], ['ko', '한국어']];
+function T(s) {
+  var t = (lang !== 'th' && I18N[lang] && I18N[lang][s]) || s;
+  for (var i = 1; i < arguments.length; i++) t = t.replace('{' + (i - 1) + '}', arguments[i]);
+  return t;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function saveTrips() { save('trips', trips); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+// ---------- วันที่ ----------
+function parseD(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function dayDiff(a, b) { return Math.round((parseD(ymd(b)) - parseD(ymd(a))) / 864e5); }
+function fmt(d, o) { try { return new Intl.DateTimeFormat(LOCALE[lang], o).format(d); } catch (e) { return d.toDateString(); } }
+function dateRange(t) { var s = parseD(t.start), e = addDays(s, t.days - 1); return fmt(s, { day: 'numeric', month: 'short' }) + ' – ' + fmt(e, { day: 'numeric', month: 'short' }); }
+function countdown(t) {
+  var d = dayDiff(new Date(), parseD(t.start));
+  if (d > 1) return T('อีก {0} วัน', d);
+  if (d === 1) return T('พรุ่งนี้');
+  if (-d < t.days) return T('กำลังเที่ยว · วันที่ {0}', 1 - d);
+  return T('จบทริปแล้ว');
+}
+function hm(s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; }
+function hmStr(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+
+// ---------- ประเทศ ----------
+var CC = { TH: 'ไทย', JP: 'ญี่ปุ่น', CN: 'จีน', KR: 'เกาหลีใต้', TW: 'ไต้หวัน', HK: 'ฮ่องกง', VN: 'เวียดนาม', SG: 'สิงคโปร์', MY: 'มาเลเซีย', ID: 'อินโดนีเซีย', PH: 'ฟิลิปปินส์', LA: 'ลาว', KH: 'กัมพูชา', IN: 'อินเดีย', AU: 'ออสเตรเลีย', US: 'สหรัฐฯ', GB: 'สหราชอาณาจักร', FR: 'ฝรั่งเศส', IT: 'อิตาลี', DE: 'เยอรมนี', CH: 'สวิตเซอร์แลนด์', NL: 'เนเธอร์แลนด์' };
+var CUR = { JP: 'JPY', CN: 'CNY', KR: 'KRW', TW: 'TWD', HK: 'HKD', VN: 'VND', SG: 'SGD', MY: 'MYR', ID: 'IDR', PH: 'PHP', LA: 'LAK', KH: 'KHR', IN: 'INR', AU: 'AUD', US: 'USD', GB: 'GBP', FR: 'EUR', IT: 'EUR', DE: 'EUR', CH: 'CHF', NL: 'EUR' };
+var TL = { JP: 'ja', CN: 'zh-CN', KR: 'ko', TW: 'zh-TW', HK: 'zh-TW', VN: 'vi', MY: 'ms', ID: 'id', LA: 'lo', KH: 'km', IN: 'hi', FR: 'fr', IT: 'it', DE: 'de', CH: 'de', NL: 'nl', TH: 'th' };
+function flag(cc) { return cc ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : '🌏'; }
+
+// ---------- ปก: ที่ดังของเมือง (ตารางเดียวกับแอป iPhone) ----------
+var LANDMARKS = {};
+[[['ฉงชิ่ง', 'chongqing'], ['Hongyadong', 'Liziba station', 'Jiefangbei']], [['ซัปโปโร', 'sapporo'], ['Sapporo TV Tower', 'Odori Park', 'Sapporo Clock Tower']],
+ [['โอตารุ', 'otaru'], ['Otaru']], [['อัมสเตอร์ดัม', 'amsterdam'], ['Canals of Amsterdam', 'Rijksmuseum', 'Dam Square']],
+ [['โตเกียว', 'tokyo'], ['Sensō-ji', 'Tokyo Tower', 'Shibuya Crossing']], [['โอซาก้า', 'osaka'], ['Osaka Castle', 'Dōtonbori']],
+ [['เกียวโต', 'kyoto'], ['Fushimi Inari-taisha', 'Kinkaku-ji', 'Kiyomizu-dera']], [['โซล', 'seoul'], ['Gyeongbokgung', 'N Seoul Tower', 'Bukchon Hanok Village']],
+ [['ปูซาน', 'busan'], ['Gamcheon Culture Village', 'Haeundae Beach']], [['ไทเป', 'taipei'], ['Taipei 101', 'Jiufen']],
+ [['ฮ่องกง', 'hong kong'], ['Victoria Harbour', 'Victoria Peak']], [['ปักกิ่ง', 'beijing'], ['Forbidden City', 'Temple of Heaven', 'Great Wall of China']],
+ [['เซี่ยงไฮ้', 'shanghai'], ['The Bund', 'Oriental Pearl Tower']], [['สิงคโปร์', 'singapore'], ['Marina Bay Sands', 'Gardens by the Bay']],
+ [['กรุงเทพ', 'bangkok'], ['Grand Palace', 'Wat Arun']], [['เชียงใหม่', 'chiang mai'], ['Wat Phra That Doi Suthep']],
+ [['ปารีส', 'paris'], ['Eiffel Tower', 'Louvre']], [['ลอนดอน', 'london'], ['Tower Bridge', 'Big Ben']], [['โรม', 'rome'], ['Colosseum', 'Trevi Fountain']],
+ [['ฮานอย', 'hanoi'], ['Hoàn Kiếm Lake']], [['ดานัง', 'da nang'], ['Golden Bridge (Vietnam)']], [['บาหลี', 'bali'], ['Tanah Lot']],
+ [['กัวลาลัมเปอร์', 'kuala lumpur'], ['Petronas Towers']]
+].forEach(function (r) { r[0].forEach(function (k) { LANDMARKS[k] = r[1]; }); });
+
+// คิวโหลดจาก Wikipedia ทีละ 2 (ยิงรัวโดน 429)
+var q = [], running = 0;
+function wfetch(url) {
+  return new Promise(function (ok, no) { q.push([url, ok, no]); pump(); });
+}
+function pump() {
+  while (running < 2 && q.length) {
+    var j = q.shift(); running++;
+    (function (j) {
+      fetch(j[0], { headers: { 'Api-User-Agent': 'TripApp/1.0 (personal)' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(j[1], j[2]).then(function () { running--; pump(); });
+    })(j);
+  }
+}
+var cache = load('wcache', {});
+var cacheDirty = false;
+function cset(k, v) { cache[k] = v; if (!cacheDirty) { cacheDirty = true; setTimeout(function () { cacheDirty = false; save('wcache', cache); }, 1500); } }
+function summary(wiki, title) {
+  var k = 's:' + wiki + ':' + title;
+  if (cache[k] !== undefined) return Promise.resolve(cache[k]);
+  return wfetch('https://' + wiki + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title.replace(/ /g, '_')))
+    .then(function (j) {
+      var v = { img: j.thumbnail ? j.thumbnail.source.replace(/\/\d+px-/, '/960px-') : null, lat: j.coordinates ? j.coordinates.lat : null, lon: j.coordinates ? j.coordinates.lon : null };
+      cset(k, v); return v;
+    }).catch(function () { return null; });
+}
+function coverShots(t) {
+  var lm = LANDMARKS[t.city] || LANDMARKS[t.city.toLowerCase()];
+  var p = lm ? Promise.all(lm.map(function (x) { return summary('en', x).then(function (s) { return s && s.img ? { img: s.img, cap: x } : null; }); }))
+             : Promise.resolve([]);
+  return p.then(function (a) {
+    a = a.filter(Boolean);
+    if (a.length) return a;
+    return summary('th', t.city).then(function (s) { return s && s.img ? [{ img: s.img, cap: null }] : []; });
+  });
+}
+function coverHTML(t, h, link) {
+  return '<a class="cover" data-cover="' + esc(t.id) + '" style="height:' + h + 'px" ' + (link ? 'href="#trip/' + esc(t.id) + '"' : '') + '>' +
+    '<div class="shade"></div><div class="txt"><div class="cd">' + esc(countdown(t)) + '</div>' +
+    '<div class="name">' + flag(t.country) + ' ' + esc(t.name) + '</div>' +
+    '<div class="meta">' + esc(t.city) + ' · ' + esc(dateRange(t)) + ' · ' + T('{0} วัน', t.days) + '</div></div></a>';
+}
+// ใส่ภาพลงปกทุกใบบนหน้า + เปลี่ยนภาพทุก 4 วิ
+var shots = {};
+function fillCovers() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cover]'), function (el) {
+    var t = tripById(el.getAttribute('data-cover'));
+    if (!t) return;
+    var show = function (a) {
+      shots[t.id] = a;
+      if (!a.length) return;
+      var img = document.createElement('img'); img.src = a[0].img; el.insertBefore(img, el.firstChild);
+      if (a[0].cap) { var c = document.createElement('div'); c.className = 'cap'; c.textContent = '📍 ' + a[0].cap; el.appendChild(c); }
+    };
+    if (shots[t.id]) show(shots[t.id]); else coverShots(t).then(function (a) { if (document.body.contains(el)) show(a); });
+  });
+}
+var tick = 0;
+setInterval(function () {
+  tick++;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cover]'), function (el) {
+    var a = shots[el.getAttribute('data-cover')], img = el.querySelector('img'), cap = el.querySelector('.cap');
+    if (!a || a.length < 2 || !img) return;
+    var s = a[tick % a.length];
+    img.style.opacity = 0;
+    setTimeout(function () { img.src = s.img; img.style.opacity = 1; if (cap) cap.textContent = '📍 ' + (s.cap || ''); }, 500);
+  });
+}, 4000);
+
+// ---------- ระยะทาง/เวลาเดินทาง (สูตรเดียวกับแอป iPhone) ----------
+function km(a, b) {
+  var R = 6371, dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lon - a.lon) * Math.PI / 180;
+  var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+// shortcut: เส้นตรง ~20 กม./ชม. ในเมือง เกิน 10 กม. ~50 กม./ชม. + เผื่อ 10 นาที
+function travelMin(a, b) {
+  if (!a || !b || a.lat == null || b.lat == null) return 20;
+  var k = km(a, b), m = k <= 10 ? k / 20 * 60 : 30 + (k - 10) / 50 * 60;
+  return Math.round(m) + 10;
+}
+function distStr(k) { return k < 1 ? Math.round(k * 1000) + ' ' + T('ม.') : k.toFixed(1) + ' ' + T('กม.'); }
+function navURL(it) { return it.lat != null ? 'https://maps.apple.com/?daddr=' + it.lat + ',' + it.lon + '&q=' + encodeURIComponent(it.title) : 'https://maps.apple.com/?q=' + encodeURIComponent(it.title); }
+
+// ---------- ภาพ + ความดังของสถานที่ (Wikipedia ใกล้จุด) ----------
+var STOP = ['the', 'and', 'of', 'station', 'street', 'road', 'park', 'hotel', 'restaurant', 'market', 'shop', 'store', 'japan', 'city', 'museum'];
+function words(s) { return (s.toLowerCase().match(/[a-z0-9À-ɏ]{3,}/g) || []).filter(function (w) { return STOP.indexOf(w) < 0; }); }
+function score(a, b) {
+  var wb = words(b); if (!wb.length) return 0;
+  var wa = words(a); return wb.filter(function (w) { return wa.indexOf(w) >= 0; }).length / wb.length;
+}
+function views(p) { var n = 0; if (p.pageviews) for (var k in p.pageviews) n += p.pageviews[k] || 0; return n; }
+function geo(lat, lon, radius, limit) {
+  var k = 'g:' + lat.toFixed(4) + ',' + lon.toFixed(4) + ':' + radius;
+  if (cache[k]) return Promise.resolve(cache[k]);
+  var u = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=' + lat + '%7C' + lon +
+    '&ggsradius=' + radius + '&ggslimit=' + limit + '&prop=pageimages%7Cpageviews%7Ccoordinates&piprop=thumbnail&pithumbsize=500&pvipdays=30';
+  return wfetch(u).then(function (j) {
+    var a = [];
+    var pages = (j.query && j.query.pages) || {};
+    for (var id in pages) {
+      var p = pages[id]; if (!p.coordinates) continue;
+      a.push({ title: p.title, img: p.thumbnail ? p.thumbnail.source : null, views: views(p), lat: p.coordinates[0].lat, lon: p.coordinates[0].lon });
+    }
+    cset(k, a); return a;
+  }).catch(function () { return []; });
+}
+function tier(v) {
+  if (v >= 8000) return ['ดังมาก ต้องไป', '#15803d'];
+  if (v >= 1500) return ['น่าไป', '#16a34a'];
+  if (v >= 200) return ['พอรู้จัก', '#d97706'];
+  return null;
+}
+function popHTML(v) { var t = tier(v); return t ? '<span class="pop" style="color:' + t[1] + '">● ' + T(t[0]) + '</span>' : ''; }
+// ภาพของจุดในแผน: ชื่อตรงกันก่อน ไม่งั้นใช้ภาพที่ใกล้สุดในระยะ 200 ม.
+function spotInfo(it) {
+  if (it.lat == null) return Promise.resolve(null);
+  return geo(it.lat, it.lon, 400, 12).then(function (a) {
+    var best = null, bs = 0;
+    a.forEach(function (p) { var s = score(it.title, p.title); if (s > bs) { bs = s; best = p; } });
+    if (best) return { img: best.img, views: best.views };
+    var near = a.filter(function (p) { return p.img && km(it, p) < 0.2; }).sort(function (x, y) { return km(it, x) - km(it, y); })[0];
+    return near ? { img: near.img, views: 0 } : null;
+  });
+}
+function fillPhotos() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-spot]'), function (el) {
+    var p = el.getAttribute('data-spot').split(','), title = el.getAttribute('data-title');
+    spotInfo({ lat: +p[0], lon: +p[1], title: title }).then(function (s) {
+      if (s && s.img) el.style.backgroundImage = 'url("' + s.img + '")';
+      var b = el.parentNode.querySelector('.popslot');
+      if (s && b) b.innerHTML = popHTML(s.views);
+    });
+  });
+}
+
+// ---------- อากาศ (Open-Meteo ฟรี) ----------
+var WMO = function (c) { return c <= 1 ? '☀️' : c <= 3 ? '⛅️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️'; };
+function weatherRow(lat, lon, date, el) {
+  var d = dayDiff(new Date(), parseD(date));
+  if (d < 0 || d > 15 || lat == null) { el.innerHTML = '<span class="muted small">' + T('พยากรณ์อากาศจะขึ้นก่อนวันเดินทาง 16 วัน') + '</span>'; return; }
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date=' + date + '&end_date=' + date)
+    .then(function (r) { return r.json(); }).then(function (j) {
+      var x = j.daily;
+      el.innerHTML = '<b style="font-size:22px">' + WMO(x.weathercode[0]) + '</b> <b>' + Math.round(x.temperature_2m_max[0]) + '° / ' + Math.round(x.temperature_2m_min[0]) + '°</b> <span class="muted">· ' + T('ฝน {0}%', x.precipitation_probability_max[0] || 0) + '</span>';
+    }).catch(function () { el.innerHTML = ''; });
+}
+
+// ---------- ทริป ----------
+function tripById(id) { for (var i = 0; i < trips.length; i++) if (trips[i].id === id) return trips[i]; return null; }
+function sortedTrips() { return trips.slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; }); }
+function currentTrip() {
+  var now = new Date(), s = sortedTrips();
+  var live = s.filter(function (t) { var d = dayDiff(parseD(t.start), now); return d >= 0 && d < t.days; })[0];
+  if (live) return live;
+  var up = s.filter(function (t) { return dayDiff(now, parseD(t.start)) > 0; })[0];
+  return up || s[s.length - 1] || null;
+}
+function dayItems(t, d) { return t.items.filter(function (i) { return i.day === d; }).sort(function (a, b) { return hm(a.time) - hm(b.time); }); }
+function center(t) {
+  var it = t.items.filter(function (i) { return i.lat != null; })[0];
+  if (it) return Promise.resolve({ lat: it.lat, lon: it.lon });
+  var lm = LANDMARKS[t.city] || LANDMARKS[t.city.toLowerCase()];
+  return summary('th', t.city).then(function (s) {
+    if (s && s.lat != null) return s;
+    return lm ? summary('en', lm[0]) : null;
+  });
+}
+
+// ---------- หน้าจอ ----------
+var TABS = [['today', '☀︎', 'วันนี้'], ['trips', '✈︎', 'ทริป'], ['near', '⌖', 'รอบตัว'], ['content', '📷', 'คอนเทนต์'], ['docs', '🎫', 'ตั๋ว']];
+var app = document.getElementById('app'), nav = document.getElementById('nav');
+var maps = [];
+function head(title, back, extra) {
+  return '<header>' + (back ? '<a class="back" href="' + back + '">‹ ' + T('กลับ') + '</a>' : '') + '<h1 class="ell">' + esc(title) + '</h1>' +
+    (extra || '') + '</header>';
+}
+function route() {
+  maps.forEach(function (m) { m.remove(); }); maps = [];
+  var h = (location.hash || '#today').slice(1).split('/');
+  var tab = h[0] === 'trip' ? 'trips' : h[0];
+  nav.innerHTML = TABS.map(function (x) { return '<button class="' + (x[0] === tab ? 'on' : '') + '" onclick="location.hash=\'' + x[0] + '\'"><b>' + x[1] + '</b>' + T(x[2]) + '</button>'; }).join('');
+  var f = { today: viewToday, trips: viewTrips, trip: viewTrip, near: viewNear, content: viewContent, tools: viewTools, docs: viewDocs }[h[0]] || viewToday;
+  f(h[1], h[2]);
+  window.scrollTo(0, 0);
+  fillCovers(); fillPhotos();
+}
+window.addEventListener('hashchange', route);
+
+function viewTrips() {
+  var s = sortedTrips();
+  app.innerHTML = head(T('ทริป'), null, '<button class="icon-btn" onclick="tripSheet()">＋</button>') +
+    (s.length ? '<div class="pad">' + s.map(function (t) { return '<div style="margin-bottom:14px">' + coverHTML(t, 220, true) + '</div>'; }).join('') + '</div>'
+      : '<div class="empty">' + T('ยังไม่มีทริป') + '<br><br><button class="btn" onclick="tripSheet()">' + T('เพิ่มทริป') + '</button></div>') + langList();
+}
+
+function viewTrip(id, dayStr) {
+  var t = tripById(id);
+  if (!t) { location.hash = 'trips'; return; }
+  var day = Math.min(Math.max(+dayStr || 0, 0), t.days - 1);
+  if (dayStr == null) { var d0 = dayDiff(parseD(t.start), new Date()); if (d0 >= 0 && d0 < t.days) day = d0; }
+  var items = dayItems(t, day), s = parseD(t.start);
+  var strip = '';
+  for (var i = 0; i < t.days; i++) {
+    var dd = addDays(s, i);
+    strip += '<button class="' + (i === day ? 'on' : '') + '" onclick="location.hash=\'trip/' + t.id + '/' + i + '\'">' + esc(fmt(dd, { weekday: 'short' })) + '<big>' + dd.getDate() + '</big>' + T('วัน {0}', i + 1) + '</button>';
+  }
+  var rows = '', late = 0;
+  items.forEach(function (it, n) {
+    if (n > 0) {
+      var p = items[n - 1], need = travelMin(p, it), free = hm(it.time) - (hm(p.time) + p.stay) - need;
+      if (free < 0) late++;
+      rows += '<div class="gap' + (free < 0 ? ' bad' : '') + '"><span>' + (free < 0 ? T('ไม่ทัน ขาด {0} นาที', -free) : T('~{0} นาที · ว่าง {1} นาที', need, free)) + '</span></div>';
+    }
+    rows += timelineRow(t, it, n + 1, n === items.length - 1, false);
+  });
+  var docs = t.docs && t.docs.length ? '<div class="sec">' + T('ตั๋วและที่พัก') + '</div><div class="card list">' + t.docs.map(function (d) {
+    return '<div class="it"><div class="grow"><div class="muted small">' + esc(T(d.kind)) + ' · ' + esc(fmt(parseD(d.date), { day: 'numeric', month: 'short' })) + (d.time ? ' ' + d.time : '') + '</div><b>' + esc(d.title) + '</b>' +
+      (d.address ? '<div class="small"><a href="https://maps.apple.com/?q=' + encodeURIComponent(d.address) + '">' + esc(d.address) + '</a></div>' : '') + (d.note ? '<div class="muted small">' + esc(d.note) + '</div>' : '') + '</div></div>';
+  }).join('') + '</div>' : '';
+  app.innerHTML = head(t.name, '#trips', '<button class="icon-btn" onclick="tripSheet(\'' + t.id + '\')">✎</button>') +
+    '<div class="pad">' + coverHTML(t, 220, false) + '</div><div style="height:12px"></div><div class="days">' + strip + '</div>' +
+    '<div class="pad"><div id="wx" style="margin:10px 0"></div>' + (late ? '<div class="warn">⚠️ ' + T('ไม่ทัน {0} จุด', late) + '</div>' : '') +
+    (items.some(function (i) { return i.lat != null; }) ? '<div id="daymap" class="map" style="margin-top:10px"></div>' : '') +
+    '<div style="margin-top:8px">' + (rows || '<div class="empty">' + T('ยังไม่มีแผนวันนี้') + '</div>') + '</div>' +
+    '<button class="btn line block" style="margin-top:12px" onclick="itemSheet(\'' + t.id + '\',' + day + ')">＋ ' + T('เพิ่มจุดในแผน') + '</button>' + docs + '</div>';
+  var c = items.filter(function (i) { return i.lat != null; })[0];
+  if (c) weatherRow(c.lat, c.lon, ymd(addDays(s, day)), document.getElementById('wx'));
+  else center(t).then(function (p) { weatherRow(p && p.lat, p && p.lon, ymd(addDays(s, day)), document.getElementById('wx')); });
+  drawMap('daymap', items.map(function (it, n) { return { lat: it.lat, lon: it.lon, n: n + 1, color: '#12336b', title: it.title }; }), true);
+}
+function timelineRow(t, it, num, last, check) {
+  var key = t.id + '|' + it.day + '|' + it.time + '|' + it.title, done = !!doneMap[key];
+  return '<div class="tl' + (last ? ' last' : '') + (check && done ? ' done' : '') + '"><div class="rail"><div class="num">' + num + '</div></div>' +
+    '<div class="card body"><div class="grow">' + (check ? '<label class="row" style="float:right"><input type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox" ' + (done ? 'checked' : '') + ' onchange="toggleDone(\'' + esc(key).replace(/'/g, "\\'") + '\')"></label>' : '') +
+    '<div class="time">' + it.time + (it.stay ? ' <span class="muted small" style="font-weight:400">· ' + T('{0} นาที', it.stay) + '</span>' : '') + '</div>' +
+    '<div class="title">' + esc(it.title) + '</div><div class="popslot"></div>' + (it.note ? '<div class="note">' + esc(it.note) + '</div>' : '') +
+    '<div style="margin-top:6px"><a class="btn line mini" href="' + navURL(it) + '">' + T('นำทาง') + '</a>' +
+    (check ? '' : ' <button class="btn line mini" onclick="itemSheet(\'' + t.id + '\',' + it.day + ',' + t.items.indexOf(it) + ')">' + T('แก้') + '</button>') + '</div></div>' +
+    (it.lat != null ? '<div class="photo" data-spot="' + it.lat + ',' + it.lon + '" data-title="' + esc(it.title) + '"></div>' : '') + '</div></div>';
+}
+function toggleDone(k) { if (doneMap[k]) delete doneMap[k]; else doneMap[k] = 1; save('done', doneMap); route(); }
+
+function drawMap(id, pts, line) {
+  var el = document.getElementById(id);
+  pts = pts.filter(function (p) { return p.lat != null; });
+  if (!el || !window.L || !pts.length) return null;
+  var m = L.map(el, { zoomControl: false, attributionControl: true });
+  var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+  var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+  // ปุ่มสลับแผนที่ / ดาวเทียม (เว็บทำ 3D แบบ Apple Maps ไม่ได้)
+  var Tog = L.Control.extend({ onAdd: function () {
+    var b = L.DomUtil.create('button', 'chip'); b.textContent = '🛰 ' + T('ดาวเทียม'); b.style.margin = '0';
+    L.DomEvent.on(b, 'click', function (e) { L.DomEvent.stop(e); var on = m.hasLayer(sat); if (on) { m.removeLayer(sat); street.addTo(m); } else { m.removeLayer(street); sat.addTo(m); } b.textContent = on ? '🛰 ' + T('ดาวเทียม') : '🗺 ' + T('แผนที่'); });
+    return b; } });
+  new Tog({ position: 'bottomleft' }).addTo(m);
+  pts.forEach(function (p) {
+    L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: '<div class="pin" style="background:' + p.color + '">' + (p.n || '') + '</div>', iconSize: [24, 24], iconAnchor: [12, 12] }) })
+      .addTo(m).bindPopup(esc(p.title));
+  });
+  if (line && pts.length > 1) L.polyline(pts.map(function (p) { return [p.lat, p.lon]; }), { color: '#12336b', weight: 3, dashArray: '6 6' }).addTo(m);
+  if (pts.length > 1) m.fitBounds(pts.map(function (p) { return [p.lat, p.lon]; }), { padding: [24, 24], maxZoom: 15 }); else m.setView([pts[0].lat, pts[0].lon], 14);
+  maps.push(m);
+  return m;
+}
+
+// ---------- วันนี้ ----------
+var here = null;
+function locate() {
+  return new Promise(function (ok) {
+    if (here) return ok(here);
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(function (p) { here = { lat: p.coords.latitude, lon: p.coords.longitude }; ok(here); }, function () { ok(null); }, { timeout: 8000, maximumAge: 300000 });
+  });
+}
+// การ์ดข้อมูลบนหน้าแรก (แบบ Google Travel): เงิน · เวลาที่นั่น · แปลภาษา · ถามบอท
+var TZ = { JP: 'Asia/Tokyo', CN: 'Asia/Shanghai', KR: 'Asia/Seoul', TW: 'Asia/Taipei', HK: 'Asia/Hong_Kong', VN: 'Asia/Ho_Chi_Minh', SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', ID: 'Asia/Jakarta', PH: 'Asia/Manila', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', IN: 'Asia/Kolkata', AU: 'Australia/Sydney', US: 'America/New_York', GB: 'Europe/London', FR: 'Europe/Paris', IT: 'Europe/Rome', DE: 'Europe/Berlin', CH: 'Europe/Zurich', NL: 'Europe/Amsterdam', TH: 'Asia/Bangkok' };
+function tzOffset(tz, d) { var p = new Date(d.toLocaleString('en-US', { timeZone: tz })); return Math.round((p - new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }))) / 36e5); }
+function quickTools() {
+  var t = currentTrip(), cc = (t && t.country) || 'TH', cur = CUR[cc], r = cur ? load('rate-' + cur, null) : null, now = new Date(), tz = TZ[cc] || 'Asia/Bangkok', diff = 0, time = '';
+  try { diff = tzOffset(tz, now); time = now.toLocaleTimeString(LOCALE[lang], { timeZone: tz, hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+  if (cur && !r) setTimeout(function () { loadRate(cur); }, 0);
+  return '<div class="qg"><a href="#tools" onclick="toolTab=1"><b>' + T('แปลงเงิน') + '</b>' + (cur && r ? '<span class="muted small">1,000 ' + cur + '</span><big>฿' + Math.round(1000 * r.v).toLocaleString() + '</big>' : '<big>' + (cur || 'THB') + '</big>') + '</a>' +
+    '<div class="c"><b>' + T('เวลาที่นั่น') + '</b><span class="muted small">' + (diff === 0 ? T('เท่าไทย') : diff > 0 ? T('เร็วกว่าไทย {0} ชม.', diff) : T('ช้ากว่าไทย {0} ชม.', -diff)) + '</span><big>' + time + '</big></div>' +
+    '<a href="#tools" onclick="toolTab=0"><b>' + T('แปลภาษา') + '</b><span class="muted small">' + T('พิมพ์ไทย ยื่นจอให้อ่าน') + '</span></a>' +
+    '<a href="#tools" onclick="toolTab=3"><b>' + T('ถามบอท') + '</b><span class="muted small">' + T('ร้านแถวนี้ เดินทางยังไง') + '</span></a></div>';
+}
+function viewToday() {
+  var now = new Date(), t = currentTrip(), live = t && dayDiff(parseD(t.start), now) >= 0 && dayDiff(parseD(t.start), now) < t.days;
+  var date = quickTools() + '<div class="muted" style="margin:-2px 0 12px">' + esc(fmt(now, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>';
+  if (live) {
+    var d = dayDiff(parseD(t.start), now), items = dayItems(t, d), mins = now.getHours() * 60 + now.getMinutes();
+    var nextI = -1;
+    for (var i = 0; i < items.length; i++) if (hm(items[i].time) + items[i].stay > mins) { nextI = i; break; }
+    var card = '';
+    if (nextI >= 0) {
+      var it = items[nextI], prev = items[nextI - 1], start = hm(it.time), go = start - travelMin(prev || here, it);
+      var nowIn = start <= mins;
+      card = '<div class="next"><div class="lbl">' + (nowIn ? T('ตอนนี้') : T('ต่อไป')) + ' · ' + it.time + '</div><div class="t">' + esc(it.title) + '</div>' +
+        (!nowIn ? '<div class="small">' + T('ควรออกเดินทาง {0}', hmStr(go)) + '</div>' : '') +
+        (!nowIn && go <= mins ? '<div class="warn" style="background:#fff">' + T('ควรออกเดินทางแล้ว') + '</div>' : '') +
+        '<div style="margin-top:10px"><a class="btn mini" href="' + navURL(it) + '">' + T('นำทาง') + '</a></div></div>';
+    } else card = '<div class="card" style="padding:16px">' + T('วันนี้เที่ยวครบแล้ว 🎉') + '</div>';
+    app.innerHTML = head(T('วันนี้')) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:8px">' + flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) + '</div><div id="wx" style="margin-bottom:12px"></div>' + card +
+      '<div class="sec">' + T('แผนวันนี้') + '</div>' + items.map(function (it, n) { return timelineRow(t, it, n + 1, n === items.length - 1, true); }).join('') + '</div>';
+    var c = items.filter(function (x) { return x.lat != null; })[0];
+    if (c) weatherRow(c.lat, c.lon, ymd(now), document.getElementById('wx'));
+    return;
+  }
+  app.innerHTML = head(T('วันนี้')) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:12px">' + T('วันนี้ยังไม่มีแผน') + '</div>' +
+    (t ? coverHTML(t, 240, true) : '<button class="btn block" onclick="tripSheet()">' + T('เพิ่มทริป') + '</button>') + '</div><div id="sug"></div>';
+  suggest(t);
+}
+// ที่ดังของเมือง: Wikidata รัศมี 8 กม. · ความดัง = จำนวนภาษาที่มีบทความ
+var COUNTRY_Q = { TH: 'Q869', JP: 'Q17', CN: 'Q148', KR: 'Q884', TW: 'Q865', HK: 'Q8646', VN: 'Q881', SG: 'Q334', MY: 'Q833', ID: 'Q252', PH: 'Q928', LA: 'Q819', KH: 'Q424', IN: 'Q668', AU: 'Q408', US: 'Q30', GB: 'Q145', FR: 'Q142', IT: 'Q38', DE: 'Q183', CH: 'Q39', NL: 'Q55' };
+var SEE_CLS = 'wd:Q570116 wd:Q33506 wd:Q22698 wd:Q2319498 wd:Q4989906 wd:Q174782 wd:Q12280 wd:Q23413 wd:Q44539 wd:Q12518 wd:Q1107656 wd:Q16970 wd:Q2977 wd:Q1060829 wd:Q43501';
+var SHOP_CLS = 'wd:Q330284 wd:Q1056794 wd:Q11315 wd:Q216107 wd:Q1311064';
+function sparql(body, limit) {
+  var l = lang === 'zh-Hans' ? 'zh' : lang;
+  var qs = 'SELECT ?item ?itemLabel ?itemDescription (SAMPLE(?img) AS ?pic) (SAMPLE(?loc) AS ?at) (MAX(?l) AS ?links) WHERE { ' + body +
+    ' SERVICE wikibase:label { bd:serviceParam wikibase:language "' + l + ',en". } } GROUP BY ?item ?itemLabel ?itemDescription ORDER BY DESC(?links) LIMIT ' + limit;
+  var k = 'wd:' + qs;
+  if (cache[k]) return Promise.resolve(cache[k]);
+  return fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(qs)).then(function (r) { return r.json(); }).then(function (j) {
+    var a = j.results.bindings.filter(function (b) { return !/^Q\d+$/.test(b.itemLabel.value); }).map(function (b) {
+      var pt = b.at ? b.at.value.slice(6, -1).split(' ') : null;
+      return { title: b.itemLabel.value, desc: b.itemDescription ? b.itemDescription.value : '', img: b.pic ? b.pic.value.replace('http://', 'https://') + '?width=500' : null,
+               links: +b.links.value, lat: pt ? +pt[1] : null, lon: pt ? +pt[0] : null };
+    });
+    cset(k, a); return a;
+  }).catch(function () { return []; });
+}
+function around(p) { return 'SERVICE wikibase:around { ?item wdt:P625 ?loc . bd:serviceParam wikibase:center "Point(' + p.lon + ' ' + p.lat + ')"^^geo:wktLiteral . bd:serviceParam wikibase:radius "8" . }'; }
+function linkTier(n) { return n >= 40 ? ['ดังมาก ต้องไป', '#15803d'] : n >= 15 ? ['น่าไป', '#16a34a'] : n >= 5 ? ['พอรู้จัก', '#d97706'] : null; }
+function placeRow(x, p) {
+  var t = linkTier(x.links);
+  return '<a class="it" href="https://maps.apple.com/?q=' + encodeURIComponent(x.title) + (x.lat != null ? '&ll=' + x.lat + ',' + x.lon : '&sll=' + p.lat + ',' + p.lon) + '">' +
+    (x.img ? '<img class="ph" style="margin-left:0;object-fit:cover" loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)">' : '<div class="ph" style="margin-left:0"></div>') +
+    '<div class="grow"><b style="display:block">' + esc(x.title) + '</b>' +
+    (x.desc ? '<div class="muted small">' + esc(x.desc) + '</div>' : '') + (t ? '<span class="pop" style="color:' + t[1] + '">● ' + T(t[0]) + '</span>' : '') + '</div></a>';
+}
+// เส้นทาง: เริ่มจากตรงนี้ ไปที่ใกล้สุดถัดไปเรื่อย ๆ + เวลาแต่ละช่วง
+function legHTML(k, first) {
+  var walk = k <= 1.5, m = walk ? Math.round(k / 4.5 * 60) + 1 : travelMin({ lat: 0, lon: 0 }, { lat: k / 111.2, lon: 0 });
+  return '<div style="border-left:2px solid #b9c4d8;margin-left:23px;padding:8px 0 8px 10px;color:#12336b;font-size:13px">' + (walk ? '🚶 ' : '🚆 ') +
+    T(first ? 'จากตรงนี้' : 'ต่อไป') + ' <b>' + (walk ? T('เดิน {0} นาที', m) : T('~{0} นาที', m)) + '</b> · ' + distStr(k) + '</div>';
+}
+function routeHTML(p, a) {
+  var left = a.filter(function (x) { return x.lat != null; }), here = p, out = '', pts = [p.lat + ',' + p.lon], n = 0;
+  while (left.length) {
+    var bi = 0;
+    for (var i = 1; i < left.length; i++) if (km(here, left[i]) < km(here, left[bi])) bi = i;
+    var x = left.splice(bi, 1)[0], k = km(here, x);
+    out += legHTML(k, n === 0) + '<div class="card list"><div class="row"><div class="pin" style="background:#12336b;margin-left:12px;flex:none">' + (++n) + '</div><div class="grow">' + placeRow(x, p) + '</div></div></div>';
+    pts.push(x.lat + ',' + x.lon); here = x;
+  }
+  if (!n) return '<div class="card list"><div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div></div>';
+  return out + (n > 1 ? '<a class="btn line block" style="margin-top:10px" href="https://www.google.com/maps/dir/' + pts.join('/') + '">🗺 ' + T('เปิดเส้นทางทั้งหมดในแผนที่') + '</a>' : '');
+}
+// Wikimedia ตอบ 429 ถ้าโหลดรูปพร้อมกันเยอะ → รอแล้วลองใหม่ สูงสุด 3 ครั้ง
+function retryImg(im) {
+  var n = +(im.getAttribute('data-try') || 0); if (n >= 3) return;
+  im.setAttribute('data-try', n + 1);
+  setTimeout(function () { im.src = im.src.split('&r=')[0] + '&r=' + (n + 1); }, 1500 * (n + 1) + Math.random() * 1000);
+}
+// เมืองที่อยู่ตอนนี้ (OpenStreetMap) → {name, cc}
+function whereAmI(p) {
+  return fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=' + (lang === 'zh-Hans' ? 'zh' : lang) + '&lat=' + p.lat + '&lon=' + p.lon)
+    .then(function (r) { return r.json(); }).then(function (j) {
+      var a = j.address || {};
+      return { name: a.city || a.town || a.village || a.municipality || a.county || a.state || '', cc: (a.country_code || '').toUpperCase() };
+    }).catch(function () { return null; });
+}
+function suggest(t) {
+  var el = document.getElementById('sug');
+  locate().then(function (gps) {
+    if (gps) return whereAmI(gps).then(function (w) { return { p: gps, name: w ? w.name : '', cc: w ? w.cc : null }; });
+    if (!t) return null;
+    // กลางเมืองของทริป (ไม่ใช่จุดแรกในแผน ซึ่งมักเป็นสนามบิน)
+    return summary('th', t.city).then(function (s) { return s && s.lat != null ? s : center(t); })
+      .then(function (c) { return c ? { p: c, name: t.city, cc: t.country } : null; });
+  }).then(function (r) {
+    if (!document.body.contains(el)) return;
+    if (!r) { el.innerHTML = '<div class="empty">' + T('เปิดตำแหน่งเพื่อดูที่แนะนำแถวนี้') + '</div>'; return; }
+    var p = r.p, cq = COUNTRY_Q[r.cc];
+    el.innerHTML = '<div class="pad"><div style="font-size:20px;font-weight:700;margin:22px 0 4px">' + esc(r.name ? T('แนะนำใน{0}', r.name) : T('ที่เด่น ๆ แถวนี้')) + '</div>' +
+      '<div class="sec">' + T('ที่เที่ยวดัง · เรียงตามเส้นทาง') + '</div><div id="s-see"><div class="it muted">…</div></div>' +
+      (cq ? '<div class="sec">' + T('ของกินขึ้นชื่อ') + '</div><div id="s-eat" class="card list"><div class="it muted">…</div></div>' : '') +
+      '<div class="sec">' + T('ตลาดและช้อปปิ้ง') + '</div><div id="s-shop" class="card list"><div class="it muted">…</div></div></div>';
+    var put = function (id, a) { var box = document.getElementById(id); if (box) box.innerHTML = a.length ? a.map(function (x) { return placeRow(x, p); }).join('') : '<div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div>'; };
+    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . FILTER(?l > 4) ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SEE_CLS + ' }', 10).then(function (a) { var box = document.getElementById('s-see'); if (box) box.innerHTML = routeHTML(p, a); });
+    if (cq) sparql('?item wdt:P495 wd:' + cq + ' ; wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* wd:Q746549 .', 8).then(function (a) { put('s-eat', a); });
+    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SHOP_CLS + ' }', 8).then(function (a) { put('s-shop', a); });
+  });
+}
+
+// ---------- รอบตัว ----------
+var byPop = false;
+function viewNear() {
+  app.innerHTML = head(T('รอบตัว')) + '<div class="pad"><div id="nmap" class="map" style="height:260px"></div><div style="margin:12px 0 4px">' +
+    [['ร้านอาหาร', 'restaurant'], ['คาเฟ่', 'cafe'], ['สถานีรถไฟ', 'train station'], ['ร้านสะดวกซื้อ', 'convenience store'], ['ร้านขายยา', 'pharmacy'], ['ATM', 'ATM']].map(function (c) {
+      return '<a class="chip" href="#" data-q="' + c[1] + '">🔎 ' + T(c[0]) + '</a>';
+    }).join('') + '</div><div class="seg" style="margin:6px 0 12px"><button class="' + (byPop ? '' : 'on') + '" onclick="byPop=false;route()">' + T('ใกล้สุดก่อน') + '</button><button class="' + (byPop ? 'on' : '') + '" onclick="byPop=true;route()">' + T('น่าไปสุดก่อน') + '</button></div><div id="nlist" class="card list"><div class="it muted">…</div></div></div>';
+  var t = currentTrip();
+  locate().then(function (p) { return p || (t ? center(t) : null); }).then(function (p) {
+    var list = document.getElementById('nlist'); if (!list) return;
+    if (!p) { list.innerHTML = '<div class="it muted">' + T('เปิดตำแหน่งเพื่อดูที่แนะนำแถวนี้') + '</div>'; return; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (a) { a.href = 'https://maps.apple.com/?q=' + encodeURIComponent(a.getAttribute('data-q')) + '&sll=' + p.lat + ',' + p.lon; });
+    geo(p.lat, p.lon, 3000, 40).then(function (a) {
+      if (!document.body.contains(list)) return;
+      a = a.slice().sort(byPop ? function (x, y) { return y.views - x.views; } : function (x, y) { return km(p, x) - km(p, y); }).slice(0, 25);
+      var pts = a.map(function (x, i) { var tr = tier(x.views); return { lat: x.lat, lon: x.lon, n: i + 1, color: tr ? tr[1] : '#12336b', title: x.title }; });
+      pts.push({ lat: p.lat, lon: p.lon, n: '', color: '#2563eb', title: T('ตำแหน่งของฉัน') });
+      drawMap('nmap', pts, false);
+      list.innerHTML = a.length ? a.map(function (x, i) {
+        var tr = tier(x.views);
+        return '<a class="it" href="https://maps.apple.com/?q=' + encodeURIComponent(x.title) + '&ll=' + x.lat + ',' + x.lon + '"><div class="pin" style="background:' + (tr ? tr[1] : '#12336b') + ';flex:none">' + (i + 1) + '</div>' +
+          '<div class="ph" style="' + (x.img ? 'background-image:url(&quot;' + esc(x.img) + '&quot;)' : '') + '"></div><div class="grow"><b class="ell" style="display:block">' + esc(x.title) + '</b><div class="muted small">' + distStr(km(p, x)) + '</div>' + popHTML(x.views) + '</div></a>';
+      }).join('') : '<div class="it muted">' + T('ไม่เจอแถวนี้ในระยะ 3 กม.') + '</div>';
+    });
+  });
+}
+
+// ---------- ถาม (ส่งไปบอท Hermes ทาง Telegram) ----------
+var BOT = 'zTravell_Bot';
+function askHTML() {
+  var t = currentTrip();
+  var ideas = ['แถวนี้มีอะไรกินอร่อย ๆ บ้าง', 'พรุ่งนี้อากาศเป็นไง ควรใส่อะไร', 'ช่วยจัดแผนครึ่งวันแถวนี้', 'เดินทางไปจุดต่อไปยังไงดี'];
+  return '<div class="muted" style="margin-bottom:10px">' + T('ถามบอทเที่ยว zTravel ทาง Telegram แนบทริปและตำแหน่งให้เอง') + '</div>' +
+    '<textarea id="askq" rows="4" placeholder="' + esc(T('พิมพ์คำถาม…')) + '"></textarea><div style="margin:10px 0">' +
+    ideas.map(function (x) { return '<a class="chip" href="#" onclick="document.getElementById(\'askq\').value=this.textContent;return false">' + esc(T(x)) + '</a>'; }).join('') +
+    '</div><button class="btn block" style="background:#229ED9" onclick="askBot()">✈️ ' + T('ส่งไป Telegram') + '</button>' +
+    (t ? '<div class="muted small" style="margin-top:10px">' + T('แนบ: {0}', flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(dateRange(t))) + '</div>' : '');
+}
+function askBot() {
+  var qn = document.getElementById('askq').value.trim(), t = currentTrip();
+  locate().then(function (p) {
+    var ctx = [];
+    if (t) ctx.push('ทริป ' + t.name + ' · ' + t.city + ' · ' + dateRange(t));
+    if (p) ctx.push('ตอนนี้อยู่ https://maps.apple.com/?ll=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5));
+    var text = qn + (ctx.length ? '\n\n[' + ctx.join(' · ') + ']' : '');
+    location.href = 'tg://resolve?domain=' + BOT + '&text=' + encodeURIComponent(text);
+    setTimeout(function () { if (!document.hidden) location.href = 'https://t.me/' + BOT; }, 1500);
+  });
+}
+
+// ---------- คอนเทนต์: ตัวอย่างที่อยากถ่าย ----------
+function viewContent() {
+  var t = currentTrip();
+  if (!t) { app.innerHTML = head(T('คอนเทนต์')) + '<div class="empty">' + T('เพิ่มทริปก่อน') + '</div>'; return; }
+  var list = (t.contents || []).slice().sort(function (a, b) { return (a.done - b.done) || (a.created - b.created); });
+  app.innerHTML = head(T('คอนเทนต์'), null, '<button class="icon-btn" onclick="ideaSheet()">＋</button>') + '<div class="pad"><div class="muted" style="margin-bottom:10px">' + flag(t.country) + ' ' + esc(t.name) + '</div>' +
+    (list.length ? '<div class="card list">' + list.map(function (c) {
+      return '<div class="it" style="align-items:flex-start' + (c.done ? ';opacity:.55' : '') + '" onclick="ideaSheet(\'' + c.id + '\')">' +
+        '<div class="ph" style="margin-left:0;width:84px;height:108px;' + (c.img ? 'background-image:url(&quot;' + c.img + '&quot;)' : '') + '">' + (c.img ? '' : '<div style="text-align:center;line-height:108px;font-size:26px;color:#9aa0a8">' + (c.link ? '▶︎' : '🖼') + '</div>') + '</div>' +
+        '<div class="grow"><b style="display:block;' + (c.done ? 'text-decoration:line-through' : '') + '">' + esc(c.title) + '</b>' +
+        (c.place ? '<div class="muted small">📍 ' + esc(c.place) + '</div>' : '') + (c.note ? '<div class="small" style="margin-top:4px;white-space:pre-wrap">' + esc(c.note) + '</div>' : '') +
+        '<div style="margin-top:8px">' + (c.link ? '<a class="btn mini" href="' + esc(c.link) + '" target="_blank" onclick="event.stopPropagation()">▶︎ ' + T('เปิดคลิปตัวอย่าง') + '</a> ' : '') +
+        '<button class="btn line mini" onclick="event.stopPropagation();ideaDone(\'' + c.id + '\')">' + (c.done ? T('ยังไม่ถ่าย') : '✓ ' + T('ถ่ายแล้ว')) + '</button></div></div></div>';
+    }).join('') + '</div>' : '<div class="empty">' + T('ยังไม่มีตัวอย่างคอนเทนต์') + '<br>' + T('กด + ใส่ลิงก์คลิปตัวอย่าง รูป และโน้ตว่าต้องถ่ายอะไร') + '<br><br><button class="btn" onclick="ideaSheet()">＋ ' + T('เพิ่ม') + '</button></div>') + '</div>';
+}
+function ideaById(t, id) { return (t.contents || []).filter(function (c) { return c.id === id; })[0]; }
+function ideaDone(id) { var t = currentTrip(), c = ideaById(t, id); c.done = !c.done; saveTrips(); route(); }
+function ideaSheet(id) {
+  var t = currentTrip(), c = id ? ideaById(t, id) : { title: '', link: '', note: '', place: '', img: null };
+  window._img = c.img;
+  var spots = t.items.map(function (i) { return i.title; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+  sheet('<div class="sec" style="margin-top:0">' + T(id ? 'แก้คอนเทนต์' : 'เพิ่มคอนเทนต์') + '</div>' +
+    '<div class="field"><label>' + T('ชื่อคอนเทนต์') + '</label><input id="c-title" value="' + esc(c.title) + '" placeholder="' + esc(T('เช่น ช็อตเดินในหิมะ')) + '"></div>' +
+    '<div class="field"><label>' + T('ลิงก์คลิปตัวอย่าง (TikTok / IG / YouTube)') + '</label><input id="c-link" type="url" value="' + esc(c.link) + '"></div>' +
+    '<div class="field"><label>' + T('รูป/แคปหน้าจอตัวอย่าง') + '</label><input id="c-file" type="file" accept="image/*" onchange="pickImg(this)"><img id="c-prev" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:8px;' + (c.img ? '' : 'display:none') + '" src="' + (c.img || '') + '"></div>' +
+    '<div class="field"><label>' + T('ต้องถ่ายอะไร') + '</label><textarea id="c-note" rows="4" placeholder="' + esc(T('มุมกล้อง ท่า ช็อตที่ต้องได้')) + '">' + esc(c.note) + '</textarea></div>' +
+    '<div class="field"><label>' + T('ที่ไหน') + '</label><input id="c-place" list="c-spots" value="' + esc(c.place) + '"><datalist id="c-spots">' + spots.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div>' +
+    '<button class="btn block" onclick="saveIdea(\'' + (id || '') + '\')">' + T('บันทึก') + '</button>' +
+    (id ? '<button class="btn line block" style="margin-top:10px;color:#b91c1c" onclick="delIdea(\'' + id + '\')">' + T('ลบ') + '</button>' : ''));
+}
+// ย่อรูปก่อนเก็บ (ที่เก็บในเบราว์เซอร์มีจำกัด)
+function pickImg(inp) {
+  var f = inp.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      var w = Math.min(600, im.width), h = Math.round(im.height * w / im.width), cv = document.createElement('canvas');
+      cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
+      window._img = cv.toDataURL('image/jpeg', 0.7);
+      var pv = document.getElementById('c-prev'); pv.src = window._img; pv.style.display = '';
+    };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function saveIdea(id) {
+  var t = currentTrip(); t.contents = t.contents || [];
+  var c = id ? ideaById(t, id) : { id: uid(), done: false, created: Date.now() };
+  c.link = val('c-link'); c.title = val('c-title') || (c.link ? c.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : T('คอนเทนต์'));
+  c.note = val('c-note'); c.place = val('c-place'); c.img = window._img || null;
+  if (!id) t.contents.push(c);
+  try { saveTrips(); } catch (e) { if (!id) t.contents.pop(); return alert(T('ที่เก็บในเครื่องเต็ม ลองไม่ใส่รูป')); }
+  closeSheet(); route();
+}
+function delIdea(id) { var t = currentTrip(); t.contents = t.contents.filter(function (c) { return c.id !== id; }); saveTrips(); closeSheet(); route(); }
+
+function langList() {
+  return '<div class="pad"><div class="sec">' + T('ภาษา') + '</div><div class="card list">' + LANGS.map(function (l) {
+    return '<a class="it" href="#" onclick="setLang(\'' + l[0] + '\');return false"><span class="grow">' + l[1] + '</span>' + (l[0] === lang ? '✓' : '') + '</a>';
+  }).join('') + '</div></div>';
+}
+// ---------- ตั๋ว/ที่พัก ของทริปปัจจุบัน ----------
+function viewDocs() {
+  var t = currentTrip();
+  if (!t) { app.innerHTML = head(T('ตั๋ว')) + '<div class="empty">' + T('เพิ่มทริปก่อน') + '</div>'; return; }
+  var docs = (t.docs || []).slice().sort(function (a, b) { return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
+  app.innerHTML = head(T('ตั๋ว'), null, '<button class="icon-btn" onclick="docSheet()">＋</button>') + '<div class="pad"><div class="muted" style="margin-bottom:10px">' + flag(t.country) + ' ' + esc(t.name) + '</div>' +
+    (docs.length ? docs.map(function (d) {
+      var i = t.docs.indexOf(d);
+      return '<div class="card" style="padding:14px;margin-bottom:12px" onclick="docSheet(' + i + ')"><div class="muted small">' + esc(T(d.kind)) + ' · ' + esc(fmt(parseD(d.date), { weekday: 'short', day: 'numeric', month: 'short' })) + (d.time ? ' ' + d.time : '') + '</div>' +
+        '<div style="font-size:19px;font-weight:700;margin:2px 0">' + esc(d.title) + '</div>' + (d.code ? '<div style="font-size:22px;letter-spacing:2px;font-weight:700;color:var(--brand)">' + esc(d.code) + '</div>' : '') +
+        (d.address ? '<a class="small" href="https://maps.apple.com/?q=' + encodeURIComponent(d.address) + '" onclick="event.stopPropagation()">' + esc(d.address) + '</a>' : '') +
+        (d.note ? '<div class="muted small" style="margin-top:4px">' + esc(d.note) + '</div>' : '') + (d.img ? '<img src="' + d.img + '" style="width:100%;border-radius:10px;margin-top:10px">' : '') + '</div>';
+    }).join('') : '<div class="empty">' + T('ยังไม่มีตั๋วหรือที่พัก') + '<br><br><button class="btn" onclick="docSheet()">＋ ' + T('เพิ่ม') + '</button></div>') + '</div>';
+}
+function docSheet(i) {
+  var t = currentTrip(), d = i != null ? t.docs[i] : { kind: 'ตั๋ว', title: '', date: t.start, time: '', address: '', code: '', note: '', img: null };
+  window._img = d.img;
+  sheet('<div class="sec" style="margin-top:0">' + T(i != null ? 'แก้' : 'เพิ่ม') + '</div>' +
+    '<div class="field"><select id="d-kind">' + ['ตั๋ว', 'ที่พัก'].map(function (k) { return '<option value="' + k + '"' + (k === d.kind ? ' selected' : '') + '>' + T(k) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label>' + T('ชื่อ') + '</label><input id="d-title" value="' + esc(d.title) + '" placeholder="' + esc(T('เช่น เที่ยวบิน XJ620')) + '"></div>' +
+    '<div class="row"><div class="field grow" style="margin-right:8px"><label>' + T('วันที่') + '</label><input id="d-date" type="date" value="' + d.date + '"></div><div class="field" style="width:110px"><label>' + T('เวลา') + '</label><input id="d-time" type="time" value="' + d.time + '"></div></div>' +
+    '<div class="field"><label>' + T('รหัสจอง') + '</label><input id="d-code" value="' + esc(d.code || '') + '"></div>' +
+    '<div class="field"><label>' + T('ที่อยู่') + '</label><input id="d-addr" value="' + esc(d.address) + '"></div>' +
+    '<div class="field"><label>' + T('โน้ต') + '</label><textarea id="d-note" rows="2">' + esc(d.note) + '</textarea></div>' +
+    '<div class="field"><label>' + T('รูปตั๋ว/QR') + '</label><input id="c-file" type="file" accept="image/*" onchange="pickImg(this)"><img id="c-prev" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:8px;' + (d.img ? '' : 'display:none') + '" src="' + (d.img || '') + '"></div>' +
+    '<button class="btn block" onclick="saveDoc(' + (i != null ? i : -1) + ')">' + T('บันทึก') + '</button>' +
+    (i != null ? '<button class="btn line block" style="margin-top:10px;color:#b91c1c" onclick="delDoc(' + i + ')">' + T('ลบ') + '</button>' : ''));
+}
+function saveDoc(i) {
+  var t = currentTrip(); t.docs = t.docs || [];
+  var d = i >= 0 ? t.docs[i] : {};
+  d.kind = val('d-kind'); d.title = val('d-title'); d.date = val('d-date') || t.start; d.time = val('d-time'); d.code = val('d-code'); d.address = val('d-addr'); d.note = val('d-note'); d.img = window._img || null;
+  if (!d.title) return alert(T('ใส่ชื่อก่อน'));
+  if (i < 0) t.docs.push(d);
+  try { saveTrips(); } catch (e) { if (i < 0) t.docs.pop(); return alert(T('ที่เก็บในเครื่องเต็ม ลองไม่ใส่รูป')); }
+  closeSheet(); route();
+}
+function delDoc(i) { var t = currentTrip(); t.docs.splice(i, 1); saveTrips(); closeSheet(); route(); }
+// ---------- เครื่องมือ ----------
+var toolTab = 0;
+function viewTools() {
+  var t = currentTrip(), cc = (t && t.country) || 'TH';
+  var seg = '<div class="seg">' + ['แปลภาษา', 'แปลงเงิน', 'แอปแนะนำ', 'ถาม'].map(function (x, i) { return '<button class="' + (i === toolTab ? 'on' : '') + '" onclick="toolTab=' + i + ';route()">' + T(x) + '</button>'; }).join('') + '</div>';
+  var body = '';
+  if (toolTab === 0) {
+    var tl = TL[cc] || 'en';
+    body = '<textarea id="src" rows="3" placeholder="' + esc(T('พิมพ์ภาษาไทย…')) + '"></textarea><div class="row" style="margin:10px 0"><select id="tl" style="width:auto;flex:1;margin-right:8px" onchange="document.getElementById(\'book\').innerHTML=bookHTML(this.value)">' +
+      [['ja', '日本語'], ['zh-CN', '中文'], ['zh-TW', '繁體中文'], ['ko', '한국어'], ['en', 'English'], ['nl', 'Nederlands'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['vi', 'Tiếng Việt'], ['ms', 'Melayu'], ['id', 'Indonesia']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === tl ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select><button class="btn" onclick="doTranslate()">' + T('แปล') + '</button></div><div id="out" class="card" style="padding:14px;min-height:60px;font-size:22px"></div>' +
+      '<div class="muted small" style="margin-top:8px">' + T('ยื่นจอให้คนท้องถิ่นอ่านได้เลย') + '</div><div id="book">' + bookHTML(tl) + '</div>';
+  } else if (toolTab === 1) {
+    var cur = CUR[cc];
+    body = cur ? '<div class="card" style="padding:14px"><div class="row"><input id="amt" type="number" inputmode="decimal" value="1000" style="flex:1;margin-right:8px" oninput="calc()"><b>' + cur + '</b></div><div id="thb" style="font-size:28px;font-weight:700;margin-top:12px">…</div><div id="rate" class="muted small"></div></div>'
+      : '<div class="empty">' + T('ทริปนี้ใช้เงินบาท') + '</div>';
+  } else if (toolTab === 3) {
+    body = askHTML();
+  } else {
+    var local = APPS[cc] || [], all = APPS['*'].slice();
+    if (['TH', 'VN', 'SG', 'MY', 'ID', 'PH', 'KH', 'MM'].indexOf(cc) >= 0) all.splice(2, 0, { id: 647268330, name: 'Grab', why: 'เรียกรถ สั่งอาหาร', store: 'th' });
+    var grid = function (a) { return '<div class="card apps">' + a.map(function (x) { return '<a href="https://apps.apple.com/' + x.store + '/app/id' + x.id + '"><i data-app="' + x.id + '" data-store="' + x.store + '"></i>' + esc(x.name) + '<small>' + esc(T(x.why)) + '</small></a>'; }).join('') + '</div>'; };
+    body = (local.length ? '<div class="sec">' + T('ดังใน{0}', CC[cc] || cc) + '</div>' + grid(local) : '') + '<div class="sec">' + T(local.length ? 'ใช้ได้ทุกประเทศ' : 'แอปที่ควรมีก่อนเที่ยว') + '</div>' + grid(all);
+  }
+  app.innerHTML = head(T('เครื่องมือ'), '#today') + seg + '<div class="pad">' + body + '</div>';
+  if (toolTab === 1 && CUR[cc]) loadRate(CUR[cc]);
+  if (toolTab === 2) appIcons();
+}
+// สมุดคำ: คำแปล + คำอ่านไทย (ไม่ต้องต่อเน็ต) · แตะให้เครื่องพูด
+var BOOK_LANG = { 'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant', ms: 'id' };
+function bookHTML(tl) {
+  var code = BOOK_LANG[tl] || tl, t = window.PHRASES && PHRASES.t[code];
+  if (!t) return '';
+  return PHRASES.cats.map(function (c) {
+    return '<div class="sec">' + esc(T(c[0])) + '</div><div class="card list">' + c[1].map(function (p) {
+      var x = t[p]; if (!x) return '';
+      return '<a class="it" href="#" style="display:block" onclick="say(this.getAttribute(\'data-t\'),\'' + tl + '\');return false" data-t="' + esc(x[0]) + '"><div style="font-weight:700;color:#111">' + esc(p) + '</div>' +
+        '<div style="font-size:22px;font-weight:600;color:#111;margin:4px 0">' + esc(x[0]) + '</div><div style="display:inline-block;background:#e8edf6;color:var(--brand);border-radius:8px;padding:5px 10px;font-size:18px">🔊 ' + T('อ่านว่า') + ' ' + esc(x[1]) + '</div>' +
+        (x[2] || []).map(function (a) { return '<div style="background:#fff3e6;border-radius:10px;padding:12px;margin-top:8px;color:#111"><div style="color:#c2410c;font-weight:600;font-size:14px">' + T('เขาอาจตอบว่า') + '</div><div style="font-weight:700">' + esc(a[2]) + '</div><div>' + esc(a[0]) + '</div><div>' + T('อ่านว่า') + ' ' + esc(a[1]) + '</div></div>'; }).join('') + '</a>';
+    }).join('') + '</div>';
+  }).join('');
+}
+function say(text, tl) {
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(text); u.lang = tl; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function doTranslate() {
+  var s = document.getElementById('src').value.trim(), tl = document.getElementById('tl').value, out = document.getElementById('out');
+  if (!s) return;
+  out.textContent = '…';
+  fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=th|' + tl).then(function (r) { return r.json(); }).then(function (j) {
+    out.innerHTML = esc(j.responseData.translatedText) + '<div style="margin-top:10px"><a class="small" href="https://translate.google.com/?sl=th&tl=' + tl + '&text=' + encodeURIComponent(s) + '">' + T('เปิดใน Google แปลภาษา') + '</a></div>';
+  }).catch(function () { location.href = 'https://translate.google.com/?sl=th&tl=' + tl + '&text=' + encodeURIComponent(s); });
+}
+var rate = null;
+function loadRate(cur) {
+  var saved = load('rate-' + cur, null);
+  var show = function (r) { rate = r; calc(); var el = document.getElementById('rate'); if (el) el.textContent = T('เรต 1 {0} = {1} บาท · อัปเดต {2}', cur, r.v.toFixed(4), r.d); };
+  if (saved) show(saved);
+  fetch('https://open.er-api.com/v6/latest/' + cur).then(function (x) { return x.json(); }).then(function (j) {
+    if (j.rates && j.rates.THB) { var r = { v: j.rates.THB, d: fmt(new Date(), { day: 'numeric', month: 'short' }) }; save('rate-' + cur, r); show(r); }
+  }).catch(function () {});
+}
+function calc() { var el = document.getElementById('thb'), a = document.getElementById('amt'); if (el && a && rate) el.textContent = '฿ ' + (parseFloat(a.value || 0) * rate.v).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+// ไอคอนแอปจาก iTunes (JSONP เพราะ iTunes ไม่เปิด CORS)
+function appIcons() {
+  var by = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app]'), function (el) { var s = el.getAttribute('data-store'); (by[s] = by[s] || []).push(el.getAttribute('data-app')); });
+  Object.keys(by).forEach(function (s, n) {
+    var cb = 'itcb' + n + Date.now();
+    window[cb] = function (j) {
+      (j.results || []).forEach(function (r) { Array.prototype.forEach.call(document.querySelectorAll('[data-app="' + r.trackId + '"]'), function (el) { var im = document.createElement('img'); im.src = r.artworkUrl100; el.parentNode.replaceChild(im, el); }); });
+      delete window[cb];
+    };
+    var sc = document.createElement('script'); sc.src = 'https://itunes.apple.com/lookup?id=' + by[s].join(',') + '&country=' + s + '&callback=' + cb; document.body.appendChild(sc);
+  });
+}
+
+// ---------- แผ่นล่าง: ภาษา / ทริป / จุดในแผน ----------
+function sheet(html) {
+  var d = document.createElement('div'); d.className = 'sheet'; d.innerHTML = '<div>' + html + '</div>';
+  d.onclick = function (e) { if (e.target === d) d.remove(); };
+  document.body.appendChild(d); return d;
+}
+function closeSheet() { var s = document.querySelector('.sheet'); if (s) s.remove(); }
+function setLang(l) { lang = l; LS.setItem('lang', l); document.documentElement.lang = l; closeSheet(); route(); }
+function tripSheet(id) {
+  var t = id ? tripById(id) : { name: '', city: '', country: 'JP', start: ymd(addDays(new Date(), 30)), days: 5 };
+  sheet('<div class="sec" style="margin-top:0">' + T(id ? 'แก้ทริป' : 'เพิ่มทริป') + '</div>' +
+    '<div class="field"><label>' + T('ชื่อทริป') + '</label><input id="f-name" value="' + esc(t.name) + '"></div>' +
+    '<div class="field"><label>' + T('เมือง') + '</label><input id="f-city" value="' + esc(t.city) + '" placeholder="' + T('เช่น โตเกียว') + '"></div>' +
+    '<div class="field"><label>' + T('ประเทศ') + '</label><select id="f-cc">' + Object.keys(CC).map(function (c) { return '<option value="' + c + '"' + (c === t.country ? ' selected' : '') + '>' + flag(c) + ' ' + CC[c] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row"><div class="field grow" style="margin-right:8px"><label>' + T('วันเริ่ม') + '</label><input id="f-start" type="date" value="' + t.start + '"></div>' +
+    '<div class="field" style="width:90px"><label>' + T('จำนวนวัน') + '</label><input id="f-days" type="number" min="1" max="60" value="' + t.days + '"></div></div>' +
+    '<button class="btn block" onclick="saveTrip(\'' + (id || '') + '\')">' + T('บันทึก') + '</button>' +
+    (id ? '<button class="btn line block" style="margin-top:10px;color:#b91c1c" onclick="delTrip(\'' + id + '\')">' + T('ลบทริป') + '</button>' : ''));
+}
+function val(id) { return document.getElementById(id).value.trim(); }
+function saveTrip(id) {
+  var t = id ? tripById(id) : { id: uid(), items: [], docs: [] };
+  t.name = val('f-name') || val('f-city'); t.city = val('f-city'); t.country = val('f-cc'); t.start = val('f-start'); t.days = Math.max(1, +val('f-days') || 1);
+  if (!t.city || !t.start) return alert(T('ใส่เมืองและวันเริ่มก่อน'));
+  if (!id) trips.push(t);
+  delete shots[t.id]; saveTrips(); closeSheet();
+  location.hash = 'trip/' + t.id; route();
+}
+function delTrip(id) {
+  if (!confirm(T('ลบทริปนี้?'))) return;
+  trips = trips.filter(function (t) { return t.id !== id; }); saveTrips(); closeSheet(); location.hash = 'trips';
+}
+function itemSheet(id, day, idx) {
+  var t = tripById(id), it = idx != null ? t.items[idx] : { time: '10:00', title: '', stay: 60, note: '', lat: null, lon: null };
+  sheet('<div class="sec" style="margin-top:0">' + T(idx != null ? 'แก้จุดในแผน' : 'เพิ่มจุดในแผน') + '</div>' +
+    '<div class="field"><label>' + T('ชื่อสถานที่') + '</label><input id="i-title" value="' + esc(it.title) + '"></div>' +
+    '<div class="row"><div class="field grow" style="margin-right:8px"><label>' + T('เวลา') + '</label><input id="i-time" type="time" value="' + it.time + '"></div>' +
+    '<div class="field" style="width:110px"><label>' + T('อยู่กี่นาที') + '</label><input id="i-stay" type="number" value="' + it.stay + '"></div></div>' +
+    '<div class="field"><label>' + T('โน้ต') + '</label><textarea id="i-note" rows="2">' + esc(it.note) + '</textarea></div>' +
+    '<div class="field"><label>' + T('ตำแหน่ง') + '</label><div class="row"><input id="i-find" class="grow" placeholder="' + esc(T('ค้นชื่อสถานที่ภาษาอังกฤษ')) + '" value="' + esc(it.lat != null ? it.lat.toFixed(5) + ', ' + it.lon.toFixed(5) : '') + '"><button class="btn line" style="margin-left:8px" onclick="findPlace(\'' + esc(t.city).replace(/'/g, '') + '\')">' + T('ค้น') + '</button></div><div id="i-res" class="small muted" style="margin-top:6px"></div></div>' +
+    '<button class="btn block" onclick="saveItem(\'' + id + '\',' + day + ',' + (idx != null ? idx : -1) + ')">' + T('บันทึก') + '</button>' +
+    (idx != null ? '<button class="btn line block" style="margin-top:10px;color:#b91c1c" onclick="delItem(\'' + id + '\',' + idx + ')">' + T('ลบจุดนี้') + '</button>' : ''));
+  window._pick = it.lat != null ? { lat: it.lat, lon: it.lon } : null;
+}
+// ค้นพิกัดด้วย OpenStreetMap Nominatim (ฟรี กดค้นทีละครั้ง)
+function findPlace(city) {
+  var qv = val('i-find') || val('i-title'), res = document.getElementById('i-res');
+  var m = qv.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+  if (m) { window._pick = { lat: +m[1], lon: +m[2] }; res.textContent = '✓'; return; }
+  res.textContent = '…';
+  fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=' + lang + '&q=' + encodeURIComponent(qv + (city ? ', ' + city : '')))
+    .then(function (r) { return r.json(); }).then(function (a) {
+      if (!a.length) return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' + encodeURIComponent(qv)).then(function (r) { return r.json(); });
+      return a;
+    }).then(function (a) {
+      window._found = a;
+      res.innerHTML = a.length ? a.map(function (p, i) { return '<a href="#" style="display:block;padding:4px 0" onclick="pick(' + i + ');return false">📍 ' + esc(p.display_name) + '</a>'; }).join('') : T('ไม่เจอ');
+    }).catch(function () { res.textContent = T('ไม่เจอ'); });
+}
+function pick(i) { var p = window._found[i]; window._pick = { lat: +p.lat, lon: +p.lon }; document.getElementById('i-res').textContent = '✓ ' + p.display_name; }
+function saveItem(id, day, idx) {
+  var t = tripById(id), it = idx >= 0 ? t.items[idx] : { day: day };
+  it.title = val('i-title'); it.time = val('i-time') || '10:00'; it.stay = +val('i-stay') || 0; it.note = val('i-note');
+  it.lat = window._pick ? window._pick.lat : null; it.lon = window._pick ? window._pick.lon : null;
+  if (!it.title) return alert(T('ใส่ชื่อสถานที่ก่อน'));
+  if (idx < 0) t.items.push(it);
+  saveTrips(); closeSheet(); route();
+}
+function delItem(id, idx) { var t = tripById(id); t.items.splice(idx, 1); saveTrips(); closeSheet(); route(); }
+
+// ---------- ล็อก: ทริปที่เตรียมไว้ล็อกรหัสไว้บนเว็บ (รหัสเดียวกับแอป Mon) ----------
+function fromB64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function toB64(buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+function decryptWith(key, enc) {
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(enc.iv) }, key, fromB64(enc.ct)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+}
+function mergeSeed(seed) {
+  var done = load('seeded', []);
+  seed.forEach(function (s) { if (done.indexOf(s.id) < 0 && !tripById(s.id)) { trips.push(s); done.push(s.id); } });
+  save('seeded', done); saveTrips();
+}
+function boot() {
+  route();
+  fetch('data.enc.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (enc) {
+    var k = load('trip-key', null);
+    if (k && k.salt === enc.salt) {
+      return crypto.subtle.importKey('raw', fromB64(k.k), 'AES-GCM', false, ['decrypt']).then(function (key) { return decryptWith(key, enc); })
+        .then(function (d) { mergeSeed(d); route(); });
+    }
+    if (LS.getItem('skip-lock') === enc.salt) return;
+    askPw(enc);
+  }).catch(function () {});
+}
+function askPw(enc) {
+  var d = document.createElement('div'); d.className = 'lock';
+  d.innerHTML = '<img src="apple-touch-icon.png" alt=""><div style="font-size:24px;font-weight:700">' + T('เที่ยว') + '</div><div style="opacity:.85;margin-top:4px">' + T('ใส่รหัส 6 ตัว (รหัสเดียวกับแอป Mon) เพื่อโหลดทริปที่เตรียมไว้') + '</div>' +
+    '<input id="pw" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div id="pwmsg" class="small" style="min-height:20px"></div><button id="skip">' + T('ข้าม ใช้แบบไม่มีทริปที่เตรียมไว้') + '</button>';
+  document.body.appendChild(d);
+  var pw = d.querySelector('#pw'), msg = d.querySelector('#pwmsg');
+  d.querySelector('#skip').onclick = function () { LS.setItem('skip-lock', enc.salt); d.remove(); };
+  pw.focus();
+  pw.oninput = function () {
+    if (pw.value.length < 6) return;
+    msg.textContent = T('กำลังเปิด…');
+    crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromB64(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+    }).then(function (key) {
+      return decryptWith(key, enc).then(function (data) {
+        return crypto.subtle.exportKey('raw', key).then(function (raw) { save('trip-key', { salt: enc.salt, k: toB64(raw) }); mergeSeed(data); d.remove(); route(); });
+      });
+    }).catch(function () { msg.textContent = T('รหัสไม่ถูก'); pw.value = ''; pw.className = ''; void pw.offsetWidth; pw.className = 'err'; });
+  };
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+document.documentElement.lang = lang;
+boot();
+</script>
+</body>
+</html>
