@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="เที่ยว">
-<meta name="theme-color" content="#12336b">
+<meta name="theme-color" content="#ff7a1a">
 <title>เที่ยว</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <script src="phrases.js"></script>
 <style>
 /* iOS 12 ไม่มี flex gap → ใช้ margin แทน */
-:root { --brand: #12336b; --line: #e6e8ec; --sub: #6b7280; --bg: #f5f6f8; }
+:root { --brand: #e8530a; --line: #e6e8ec; --sub: #6b7280; --bg: #f5f6f8; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: #111; font: 16px/1.4 -apple-system, "Helvetica Neue", "Thonburi", sans-serif; }
 a { color: var(--brand); text-decoration: none; }
@@ -114,6 +114,31 @@ nav button.on { color: var(--brand); }
 .qg .fx input, .qg .fx output { flex: 1; width: 0; min-width: 0; border: 0; padding: 0; background: none; font-size: 20px; font-weight: 700; }
 .qg .fx span { font-size: 14px; font-weight: 600; color: #777; }
 .qg .fx button { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: rgba(18,51,107,.12); color: var(--brand); font-weight: 700; }
+.top { background: linear-gradient(160deg, #ff7a1a, #ff5b00); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 44px; position: relative; overflow: hidden; }
+.top::after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: #ffc400; opacity: .55; }
+.top form, .top .sub { position: relative; z-index: 1; }
+.top input { width: 100%; border: 0; border-radius: 24px; padding: 12px 18px; font-size: 15px; background: #fff; color: #111; }
+.top .sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 14px; }
+.top .sub .muted { color: #fff; white-space: nowrap; }
+.h { font-size: 19px; font-weight: 800; margin: 18px 0 10px; }
+.h::after { content: ' ›'; color: var(--sub); }
+.pill { flex: none; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 40px; padding: 6px 16px 6px 6px; color: #111; }
+.pill small { display: block; color: var(--sub); font-size: 11px; }
+.pill b { font-size: 14px; white-space: nowrap; }
+.dot { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #dfe5ef center/cover; flex: none; }
+.dot img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.dot .cap { display: none; }
+.dot.plus { display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.tools { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: -30px 0 12px; position: relative; z-index: 2; background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.09); padding: 14px 4px 10px; text-align: center; font-size: 11px; }
+.tools a { color: #111; min-width: 0; white-space: nowrap; }
+.tools i { display: flex; align-items: center; justify-content: center; height: 34px; margin-bottom: 4px; }
+.tools svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+.tile { flex: none; width: 158px; color: #111; }
+.tile .im { height: 112px; border-radius: 14px; overflow: hidden; background: #dfe5ef; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile b { display: block; font-size: 14px; line-height: 1.35; margin-top: 6px; }
+.tile small { display: block; color: var(--sub); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .qg b { display: block; color: var(--brand); font-size: 13px; }
 .qg big { display: block; font-size: 20px; font-weight: 700; }
 .empty { text-align: center; color: var(--sub); padding: 40px 20px; }
@@ -467,11 +492,15 @@ function quickTools() {
   var money = '<div class="c wide"><b>' + T('แปลงเงิน') + '</b>' + (cur ? '<div class="fx"><label><input id="qa" inputmode="decimal" value="' + esc(load('homeAmt', '1000')) + '" oninput="save(\'homeAmt\',this.value);qcalc()"><span>' + (toB ? cur : 'THB') + '</span></label>' +
     '<button onclick="save(\'toBaht\',!load(\'toBaht\',true));route()" aria-label="สลับฝั่ง">⇆</button><label class="res"><output id="qr" data-cur="' + cur + '">—</output><span>' + (toB ? 'THB' : cur) + '</span></label></div>' : '<big>THB</big>') + '</div>';
   var spent = t ? load('exp-' + t.id, []).reduce(function (n, x) { return n + x.baht; }, 0) : 0;
-  return '<div class="qg">' + money +
-    '<a href="#tools" onclick="toolTab=0"><b>' + T('แปลภาษา') + '</b><span class="muted small">' + T('พิมพ์ไทย ยื่นจอให้อ่าน') + '</span></a>' +
-    '<a href="https://translate.google.com/?sl=auto&tl=th&op=images" target="_blank" rel="noopener"><b>' + T('สแกนแปล') + '</b><span class="muted small">' + T('เมนู ป้าย ด้วย Google แปลภาพ') + '</span></a>' +
-    '<a href="#today" onclick="expSheet();return false"><b>' + T('ค่าใช้จ่าย') + '</b><big>฿' + Math.round(spent).toLocaleString() + '</big></a>' +
-    '<a href="#today" onclick="sosSheet();return false"><b>' + T('ฉุกเฉิน') + '</b><big>' + T('ตำรวจ') + ' ' + (SOS[cc] || ['112'])[0] + '</big></a></div>';
+  var tool = function (color, icon, label, attr) { return '<a ' + attr + '><i style="color:' + color + '"><svg viewBox="0 0 24 24">' + icon + '</svg></i>' + label + '</a>'; };
+  return '<div class="tools">' +
+    tool('#2f6fed', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', T('แปลภาษา'), 'href="#tools" onclick="toolTab=0"') +
+    tool('#12a594', '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/>', T('สแกนแปล'), 'href="https://translate.google.com/?sl=auto&tl=th&op=images" target="_blank" rel="noopener"') +
+    tool('#f0892b', '<path d="M4 7h16v12H4zM4 7l12-3v3M15 13h2"/>', spent ? '฿' + Math.round(spent).toLocaleString() : T('ค่าใช้จ่าย'), 'href="#today" onclick="expSheet();return false"') +
+    tool('#e5484d', '<path d="M6 3l3 5-2 2c1 3 4 6 7 7l2-2 5 3-2 3c-9 1-17-8-16-16z"/>', T('ฉุกเฉิน'), 'href="#today" onclick="sosSheet();return false"') +
+    tool('#8e4ec6', '<path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v10"/>', T('ตั๋ว'), 'href="#docs"') +
+    tool('#12336b', '<path d="M5 5h14v15H5zM5 9h14M9 3v4M15 3v4"/>', T('แผน'), 'href="' + (t ? '#trip/' + esc(t.id) : '#trips') + '"') +
+    '</div><div class="qg">' + money + '</div>';
 }
 function qcalc() {
   var o = document.getElementById('qr'); if (!o) return;
@@ -515,6 +544,20 @@ function clockHTML() {
   } catch (e) { return ''; }
 }
 function viewChat() { app.innerHTML = head(T('ถามบอท')) + '<div class="pad">' + askHTML() + '</div>'; }
+function topHTML(t) {
+  var city = t ? t.city : '';
+  return '<div class="top"><form onsubmit="findPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + (city ? ' · ' + esc(city) : '') + '"></form>' +
+    '<div class="sub"><b>' + (t ? flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) : T('วันนี้')) + '</b>' + clockHTML() + '</div></div>';
+}
+function findPlace(q) {
+  var t = currentTrip();
+  if (q.trim()) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + (t ? ' ' + t.city : '')), '_blank');
+}
+function nextChips() {
+  return '<div class="h">' + T('ไปไหนต่อ') + '</div><div class="strip">' + sortedTrips().map(function (t) {
+    return '<a class="pill" href="#trip/' + esc(t.id) + '"><span class="dot" data-cover="' + esc(t.id) + '"></span><span><small>' + esc(countdown(t)) + '</small><b>' + esc(t.name) + '</b></span></a>';
+  }).join('') + '<a class="pill" href="#trips"><span class="dot plus">＋</span><span><small>' + T('ทริป') + '</small><b>' + T('เพิ่มทริป') + '</b></span></a></div>';
+}
 function viewToday() {
   var now = new Date(), t = currentTrip(), live = t && dayDiff(parseD(t.start), now) >= 0 && dayDiff(parseD(t.start), now) < t.days;
   var date = quickTools() + '<div class="muted" style="margin:-2px 0 12px">' + esc(fmt(now, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>';
@@ -531,14 +574,13 @@ function viewToday() {
         (!nowIn && go <= mins ? '<div class="warn" style="background:#fff">' + T('ควรออกเดินทางแล้ว') + '</div>' : '') +
         '<div style="margin-top:10px"><a class="btn mini" href="' + navURL(it) + '">' + T('นำทาง') + '</a></div></div>';
     } else card = '<div class="card" style="padding:16px">' + T('วันนี้เที่ยวครบแล้ว 🎉') + '</div>';
-    app.innerHTML = head(T('วันนี้'), null, clockHTML()) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:8px">' + flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) + '</div><div id="wx" style="margin-bottom:12px"></div>' + card +
+    app.innerHTML = topHTML(t) + '<div class="pad">' + date + '<div id="wx" style="margin-bottom:12px"></div>' + card +
       '<div class="sec">' + T('แผนวันนี้') + '</div>' + items.map(function (it, n) { return timelineRow(t, it, n + 1, n === items.length - 1, true); }).join('') + '</div>';
     var c = items.filter(function (x) { return x.lat != null; })[0];
     if (c) weatherRow(c.lat, c.lon, ymd(now), document.getElementById('wx'));
     return;
   }
-  app.innerHTML = head(T('วันนี้'), null, clockHTML()) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:12px">' + T('วันนี้ยังไม่มีแผน') + '</div>' +
-    (t ? coverHTML(t, 240, true) : '<button class="btn block" onclick="tripSheet()">' + T('เพิ่มทริป') + '</button>') + '</div><div id="sug"></div>';
+  app.innerHTML = topHTML(t) + '<div class="pad">' + date + nextChips() + '</div><div id="sug"></div>';
   suggest(t);
 }
 // ที่ดังของเมือง: Wikidata รัศมี 8 กม. · ความดัง = จำนวนภาษาที่มีบทความ
@@ -601,6 +643,23 @@ function whereAmI(p) {
       return { name: a.city || a.town || a.village || a.municipality || a.county || a.state || '', cc: (a.country_code || '').toUpperCase() };
     }).catch(function () { return null; });
 }
+function tile(x, p, sub) {
+  return '<a class="tile" href="https://maps.apple.com/?q=' + encodeURIComponent(x.title) + (x.lat != null ? '&ll=' + x.lat + ',' + x.lon : '&sll=' + p.lat + ',' + p.lon) + '">' +
+    '<div class="im">' + (x.img ? '<img loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)">' : '') + '</div><b>' + esc(x.title) + '</b><small>' + esc(sub || x.desc) + '</small></a>';
+}
+// ลำดับไปที่ใกล้สุดถัดไปเรื่อย ๆ เหมือน routeHTML
+function routeStrip(p, a) {
+  var left = a.filter(function (x) { return x.lat != null; }), here = p, out = '', n = 0;
+  while (left.length) {
+    var bi = 0;
+    for (var i = 1; i < left.length; i++) if (km(here, left[i]) < km(here, left[bi])) bi = i;
+    var x = left.splice(bi, 1)[0], k = km(here, x), walk = k <= 1.5;
+    var m = walk ? Math.round(k / 4.5 * 60) + 1 : travelMin({ lat: 0, lon: 0 }, { lat: k / 111.2, lon: 0 });
+    out += tile(x, p, ++n + ' · ' + (walk ? '🚶 ' + T('เดิน {0} นาที', m) : '🚆 ' + T('~{0} นาที', m)));
+    here = x;
+  }
+  return out || '<div class="muted">' + T('ยังไม่เจอข้อมูล') + '</div>';
+}
 function suggest(t) {
   var el = document.getElementById('sug');
   locate().then(function (gps) {
@@ -613,12 +672,12 @@ function suggest(t) {
     if (!document.body.contains(el)) return;
     if (!r) { el.innerHTML = '<div class="empty">' + T('เปิดตำแหน่งเพื่อดูที่แนะนำแถวนี้') + '</div>'; return; }
     var p = r.p, cq = COUNTRY_Q[r.cc];
-    el.innerHTML = '<div class="pad"><div style="font-size:20px;font-weight:700;margin:22px 0 4px">' + esc(r.name ? T('แนะนำใน{0}', r.name) : T('ที่เด่น ๆ แถวนี้')) + '</div>' +
-      '<div class="sec">' + T('ที่เที่ยวดัง · เรียงตามเส้นทาง') + '</div><div id="s-see"><div class="it muted">…</div></div>' +
-      (cq ? '<div class="sec">' + T('ของกินขึ้นชื่อ') + '</div><div id="s-eat" class="card list"><div class="it muted">…</div></div>' : '') +
-      '<div class="sec">' + T('ตลาดและช้อปปิ้ง') + '</div><div id="s-shop" class="card list"><div class="it muted">…</div></div></div>';
-    var put = function (id, a) { var box = document.getElementById(id); if (box) box.innerHTML = a.length ? a.map(function (x) { return placeRow(x, p); }).join('') : '<div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div>'; };
-    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . FILTER(?l > 4) ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SEE_CLS + ' }', 10).then(function (a) { var box = document.getElementById('s-see'); if (box) box.innerHTML = routeHTML(p, a); });
+    el.innerHTML = '<div class="pad"><div class="h">' + esc(r.name ? T('แนะนำใน{0}', r.name) : T('ที่เด่น ๆ แถวนี้')) + '</div>' +
+      '<div class="sec">' + T('ที่เที่ยวดัง · เรียงตามเส้นทาง') + '</div><div id="s-see" class="strip">…</div>' +
+      (cq ? '<div class="sec">' + T('ของกินขึ้นชื่อ') + '</div><div id="s-eat" class="strip">…</div>' : '') +
+      '<div class="sec">' + T('ตลาดและช้อปปิ้ง') + '</div><div id="s-shop" class="strip">…</div></div>';
+    var put = function (id, a) { var box = document.getElementById(id); if (box) box.innerHTML = a.length ? a.map(function (x) { return tile(x, p); }).join('') : '<div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div>'; };
+    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . FILTER(?l > 4) ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SEE_CLS + ' }', 10).then(function (a) { var box = document.getElementById('s-see'); if (box) box.innerHTML = routeStrip(p, a); });
     if (cq) sparql('?item wdt:P495 wd:' + cq + ' ; wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* wd:Q746549 .', 8).then(function (a) { put('s-eat', a); });
     sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SHOP_CLS + ' }', 8).then(function (a) { put('s-shop', a); });
   });
