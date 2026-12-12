@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="เที่ยว">
-<meta name="theme-color" content="#ff7a1a">
+<meta name="theme-color" content="#d9480f">
 <title>เที่ยว</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,7 +17,7 @@
 <script src="phrases.js"></script>
 <style>
 /* iOS 12 ไม่มี flex gap → ใช้ margin แทน */
-:root { --brand: #e8530a; --line: #e6e8ec; --sub: #6b7280; --bg: #f5f6f8; }
+:root { --brand: #12336b; --line: #e6e8ec; --sub: #6b7280; --bg: #f5f6f8; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: #111; font: 16px/1.4 -apple-system, "Helvetica Neue", "Thonburi", sans-serif; }
 a { color: var(--brand); text-decoration: none; }
@@ -114,23 +114,38 @@ nav button.on { color: var(--brand); }
 .qg .fx input, .qg .fx output { flex: 1; width: 0; min-width: 0; border: 0; padding: 0; background: none; font-size: 20px; font-weight: 700; }
 .qg .fx span { font-size: 14px; font-weight: 600; color: #777; }
 .qg .fx button { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: rgba(18,51,107,.12); color: var(--brand); font-weight: 700; }
-.top { background: linear-gradient(160deg, #ff7a1a, #ff5b00); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 44px; position: relative; overflow: hidden; }
-.top::after { content: ''; position: absolute; right: -30px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: #ffc400; opacity: .55; }
+.top { background: linear-gradient(160deg, #d9480f, #c2410c); color: #fff; padding: calc(14px + env(safe-area-inset-top)) 16px 44px; position: relative; overflow: hidden; }
 .top form, .top .sub { position: relative; z-index: 1; }
 .top input { width: 100%; border: 0; border-radius: 24px; padding: 12px 18px; font-size: 15px; background: #fff; color: #111; }
-.top .sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 14px; }
+.top .sub { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 14px; }
 .top .sub .muted { color: #fff; white-space: nowrap; }
 .h { font-size: 19px; font-weight: 800; margin: 18px 0 10px; }
 .h::after { content: ' ›'; color: var(--sub); }
-.pill { flex: none; display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 40px; padding: 6px 16px 6px 6px; color: #111; }
-.pill small { display: block; color: var(--sub); font-size: 11px; }
-.pill b { font-size: 14px; white-space: nowrap; }
-.dot { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #dfe5ef center/cover; flex: none; }
-.dot img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
-.dot .cap { display: none; }
-.dot.plus { display: flex; align-items: center; justify-content: center; font-size: 22px; }
-.tools { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: -30px 0 12px; position: relative; z-index: 2; background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.09); padding: 14px 4px 10px; text-align: center; font-size: 11px; }
-.tools a { color: #111; min-width: 0; white-space: nowrap; }
+.strip.trips .cover { flex: none; width: 270px; border-radius: 16px; }
+.addtrip { flex: none; width: 130px; height: 170px; border: 2px dashed #d4d7dd; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--sub); }
+.addtrip b { font-size: 30px; }
+.nmap { position: relative; }
+.nmap .map { height: 300px; border: 0; border-radius: 0; }
+.mtitle { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top)); background: rgba(255,255,255,.92); border-radius: 20px; padding: 5px 14px; font-weight: 700; white-space: nowrap; }
+.box { padding: 12px 0 1px; margin-top: 12px; }
+.box input, .ask input { width: 100%; border: 0; border-radius: 22px; padding: 11px 16px; background: #eef0f3; font-size: 15px; }
+.box form { padding: 0 12px; }
+.strip.kinds { margin: 10px 0 8px; padding: 0 12px; gap: 6px; }
+.kinds .chip { flex: none; margin: 0; }
+.chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: 150px; }
+.bub { align-self: flex-start; max-width: 85%; background: #e9ebef; border-radius: 20px; padding: 10px 14px; white-space: pre-wrap; }
+.bub.me { align-self: flex-end; background: var(--brand); color: #fff; }
+.idea { align-self: flex-start; background: #e8ecf4; color: var(--brand); border-radius: 20px; padding: 9px 14px; font-weight: 600; text-align: left; }
+.spot { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px; color: #111; }
+.spot img, .spot i { width: 84px; height: 64px; border-radius: 10px; object-fit: cover; background: #dfe5ef; flex: none; }
+.spot .grow { flex: 1; min-width: 0; }
+.spot b, .spot small { display: block; }
+.spot small { color: var(--sub); font-size: 12px; }
+.spot em { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-style: normal; display: flex; align-items: center; justify-content: center; }
+.ask { position: fixed; left: 0; right: 0; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 550; display: flex; gap: 8px; padding: 8px 16px; background: var(--bg); }
+.ask button { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 20px; }
+.tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 4px; margin: -30px 0 12px; position: relative; z-index: 2; background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.09); padding: 14px 4px 10px; text-align: center; font-size: 11px; }
+.tools a, .tools label { cursor: pointer; color: #111; min-width: 0; white-space: nowrap; }
 .tools i { display: flex; align-items: center; justify-content: center; height: 34px; margin-bottom: 4px; }
 .tools svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
@@ -493,13 +508,17 @@ function quickTools() {
     '<button onclick="save(\'toBaht\',!load(\'toBaht\',true));route()" aria-label="สลับฝั่ง">⇆</button><label class="res"><output id="qr" data-cur="' + cur + '">—</output><span>' + (toB ? 'THB' : cur) + '</span></label></div>' : '<big>THB</big>') + '</div>';
   var spent = t ? load('exp-' + t.id, []).reduce(function (n, x) { return n + x.baht; }, 0) : 0;
   var tool = function (color, icon, label, attr) { return '<a ' + attr + '><i style="color:' + color + '"><svg viewBox="0 0 24 24">' + icon + '</svg></i>' + label + '</a>'; };
+  var ic = function (color, d) { return '<i style="color:' + color + '"><svg viewBox="0 0 24 24">' + d + '</svg></i>'; };
   return '<div class="tools">' +
-    tool('#2f6fed', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', T('แปลภาษา'), 'href="#tools" onclick="toolTab=0"') +
-    tool('#12a594', '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/>', T('สแกนแปล'), 'href="https://translate.google.com/?sl=auto&tl=th&op=images" target="_blank" rel="noopener"') +
+    tool('#2f6fed', '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', T('แปลภาษา'), 'href="#tools/0"') +
+    '<label>' + ic('#12a594', '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>') + T('สแกนแปล') + '<input type="file" accept="image/*" capture="environment" onchange="scanPick(this)" hidden></label>' +
+    tool('#d4a106', '<circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 9l2-2M15 15H9M15 15l-2 2"/>', T('แปลงเงิน'), 'href="#tools/1"') +
     tool('#f0892b', '<path d="M4 7h16v12H4zM4 7l12-3v3M15 13h2"/>', spent ? '฿' + Math.round(spent).toLocaleString() : T('ค่าใช้จ่าย'), 'href="#today" onclick="expSheet();return false"') +
     tool('#e5484d', '<path d="M6 3l3 5-2 2c1 3 4 6 7 7l2-2 5 3-2 3c-9 1-17-8-16-16z"/>', T('ฉุกเฉิน'), 'href="#today" onclick="sosSheet();return false"') +
     tool('#8e4ec6', '<path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v10"/>', T('ตั๋ว'), 'href="#docs"') +
     tool('#12336b', '<path d="M5 5h14v15H5zM5 9h14M9 3v4M15 3v4"/>', T('แผน'), 'href="' + (t ? '#trip/' + esc(t.id) : '#trips') + '"') +
+    tool('#0d9488', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', T('แอปแนะนำ'), 'href="#tools/2"') +
+    tool('#12336b', '<path d="M3 5h13v9H9l-4 3v-3H3z"/><path d="M18 9h3v8h-2v3l-4-3h-4"/>', T('ถามบอท'), 'href="#chat"') +
     '</div><div class="qg">' + money + '</div>';
 }
 function qcalc() {
@@ -543,7 +562,99 @@ function clockHTML() {
     return '<span class="muted" style="font-weight:600">🕘 ' + now.toLocaleTimeString(LOCALE[lang], { timeZone: tz, hour: '2-digit', minute: '2-digit' }) + (d ? ' (' + (d > 0 ? '+' : '') + d + ' ' + T('ชม.') + ')' : '') + '</span>';
   } catch (e) { return ''; }
 }
-function viewChat() { app.innerHTML = head(T('ถามบอท')) + '<div class="pad">' + askHTML() + '</div>'; }
+// คีย์ Gemini ของผู้ใช้เอง เก็บในเครื่องนี้เท่านั้น (ห้ามใส่คีย์ลงไฟล์ เว็บนี้เป็นสาธารณะ)
+var SYSTEM = "คุณคือเพื่อนผู้ช่วยเที่ยว ตอบภาษาไทย เป็นกันเอง สั้น อ่านง่ายบนมือถือ แนะนำได้จริง ทั้งที่พัก ร้านอาหาร ที่เที่ยว ใกล้ตำแหน่งผู้ใช้ ใช้ชื่อสถานที่จากรายการ Apple Maps ที่ให้ไปเป็นหลัก ห้ามแต่งชื่อร้านที่ไม่มีจริง บอกระยะ/เวลาเดินทางคร่าว ๆ และวิธีไป ถ้าเป็นข้อมูลที่เปลี่ยนได้ (เวลาเปิด ราคา ตารางรถ) ให้บอกว่าควรเช็กอีกที ตอบเฉพาะสิ่งที่ถาม ไม่เกิน 6 บรรทัด ไม่ต้องเล่าแผนทริปถ้าไม่ได้ถาม ถ้ามี \"ที่ค้นเจอตามคำถาม\" ให้เลือกแนะนำจากรายการนั้นก่อน บอกเหตุผลสั้น ๆ ว่าทำไมน่าไป (แอปโชว์การ์ดภาพ+นำทางใต้คำตอบให้แล้ว ไม่ต้องใส่ที่อยู่) ถ้าถามเรื่องที่ไม่เกี่ยวกับการเที่ยว ให้ตอบสั้น ๆ แล้วชวนกลับมาเรื่องเที่ยว";
+var chat = [], chatBusy = false;
+var IDEAS = ['แนะนำที่พักใกล้ฉัน', 'ร้านอาหารอร่อยแถวนี้', 'ที่เที่ยวใกล้ ๆ ที่ไม่ควรพลาด', 'สถานีรถไฟใกล้สุดไปยังไง', 'ช่วยจัดแผนเที่ยววันนี้ให้หน่อย'];
+function gemini(body) {
+  var key = load('geminiKey', '');
+  if (!key) return Promise.reject(new Error('nokey'));
+  var models = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+  var go = function (i) {
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent',
+      { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { return j.candidates[0].content.parts.map(function (x) { return x.text || ''; }).join(''); })
+      .catch(function (e) { if (i + 1 < models.length) return go(i + 1); throw e; });
+  };
+  return go(0);
+}
+function keySheet() {
+  sheet('<div class="sec" style="margin-top:0">' + T('ตั้งค่า AI') + '</div><div class="field"><input id="gkey" type="password" autocomplete="off" placeholder="' + T('วางคีย์ Gemini') + '"></div>' +
+    '<div class="muted small">' + T('ขอคีย์ฟรีที่ aistudio.google.com → Get API key เก็บไว้ในเครื่องนี้เท่านั้น') + '</div>' +
+    '<button class="btn block" style="margin-top:12px" onclick="save(\'geminiKey\', document.getElementById(\'gkey\').value.trim());closeSheet()">' + T('บันทึก') + '</button>');
+}
+function rich(x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function msgHTML(m) {
+  return '<div class="bub' + (m.me ? ' me' : '') + '">' + rich(m.text) + '</div>' + (m.spots || []).map(function (x) {
+    return '<a class="spot" href="' + mapsURL(x) + '">' + (x.img ? '<img src="' + esc(x.img) + '" onerror="retryImg(this)">' : '') +
+      '<span class="grow"><b>' + esc(x.title) + '</b><small>' + esc(x.desc || '') + '</small><small>' + x.leg + '</small></span><em>➤</em></a>';
+  }).join('') + (m.tg ? '<button class="idea" data-q="' + esc(m.tg) + '" onclick="askBot(this.dataset.q)">✈️ ' + T('ถามต่อทาง Telegram') + '</button>' : '');
+}
+function viewChat() {
+  var t = currentTrip(), city = t ? t.city : '';
+  app.innerHTML = head(t ? flag(t.country) + ' ' + city : T('ถามบอท'), null, '<button class="icon-btn" onclick="keySheet()" aria-label="' + T('ตั้งค่า AI') + '">⚙︎</button>') +
+    '<div class="pad chat">' + (chat.length ? chat.map(msgHTML).join('') : '<b>' + T('ถามอะไรก็ได้เรื่องเที่ยว') + esc(city) + '</b>' +
+      IDEAS.map(function (x) { return '<button class="idea" onclick="chatSend(this.textContent)">' + esc(x) + '</button>'; }).join('')) +
+    (chatBusy ? '<div class="bub">…</div>' : '') + '</div>' +
+    '<form class="ask" onsubmit="chatSend(this.q.value);return false"><input name="q" autocomplete="off" placeholder="' + T('พิมพ์ถาม…') + '"><button aria-label="' + T('ส่ง') + '">↑</button></form>';
+  if (chat.length) setTimeout(function () { window.scrollTo(0, document.body.scrollHeight); }, 0);
+}
+function chatSend(q) {
+  q = q.trim(); if (!q || chatBusy) return;
+  chat.push({ me: true, text: q }); chatBusy = true; route();
+  var t = currentTrip(), p, spots = [];
+  locate().then(function (x) { return x || (t ? center({ city: t.city, items: [] }) : null); }).then(function (x) {
+    p = x;
+    var kind = kindOf(q) || (/แผน|เที่ยว|ไปไหน|ที่ไหนดี|พลาด/.test(q) ? 'เด่น ๆ' : null);
+    return p && kind ? findPlaces(kind, p, 3).catch(function () { return []; }) : [];
+  }).then(function (a) {
+    spots = a.filter(function (x) { return x.lat != null; }).sort(function (x, y) { return km(p, x) - km(p, y); }).slice(0, 6)
+      .map(function (x) { return { title: x.title, lat: x.lat, lon: x.lon, img: x.img, desc: x.desc, leg: legStr(p, x) }; });
+    var ctx = ['ตอนนี้: ' + new Date().toLocaleString('th-TH')];
+    if (t) ctx.push('ทริป: ' + t.name + ' เมือง ' + t.city + ' · ' + dateRange(t),
+      'แผนวันแรก/วันนี้: ' + dayItems(t, Math.max(0, dayDiff(parseD(t.start), new Date()))).map(function (i) { return i.time + ' ' + i.title; }).join(', '));
+    if (p) ctx.push('ตำแหน่งผู้ใช้ (lat, lon): ' + p.lat + ', ' + p.lon);
+    if (spots.length) ctx.push('ที่ค้นเจอตามคำถาม: ' + spots.map(function (x) { return x.title + ' (' + x.leg + ')'; }).join('; '));
+    return gemini({ systemInstruction: { parts: [{ text: SYSTEM + '\n\nข้อมูลตอนนี้:\n' + ctx.join('\n') }] },
+      contents: chat.slice(-20).map(function (m) { return { role: m.me ? 'user' : 'model', parts: [{ text: m.text }] }; }) });
+  }).catch(function () { return ''; }).then(function (ans) {
+    var fallback = spots.length ? T('ที่ใกล้คุณตอนนี้ {0} ที่ แตะการ์ดเพื่อนำทาง', spots.length)
+      : T(load('geminiKey', '') ? 'ตอนนี้ตอบไม่ได้ ลองส่งใหม่อีกที' : 'คำถามแบบนี้ต้องใช้ AI · กดเฟืองมุมขวาบนใส่คีย์ Gemini (ฟรี) หรือถามทาง Telegram');
+    chat.push({ me: false, text: ans || fallback, spots: spots, tg: ans ? '' : q });
+    chatBusy = false;
+    if (location.hash === '#chat') route();
+  });
+}
+
+// ---------- สแกนแปล: เปิดกล้องถ่าย แล้วแปลในแอป ----------
+var scanFile = null;
+function scanPick(input) {
+  var f = input.files[0]; input.value = '';
+  if (!f) return;
+  scanFile = f;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    scanShow(c.toDataURL('image/jpeg', .85));
+  };
+  img.src = url;
+}
+function scanShow(data) {
+  closeSheet();
+  var hasKey = !!load('geminiKey', '');
+  sheet('<div class="sec" style="margin-top:0">' + T('สแกนแปล') + '</div><img src="' + data + '" style="width:100%;max-height:40vh;object-fit:contain;border-radius:12px">' +
+    '<div id="scanout" style="white-space:pre-wrap;margin:12px 0;font-size:17px">' + (hasKey ? T('กำลังแปล…') : '') + '</div>' +
+    (navigator.canShare && navigator.canShare({ files: [scanFile] }) ? '<button class="btn block" onclick="navigator.share({files:[scanFile]}).catch(function(){})">' + T('ส่งรูปไป Google Lens / แปลภาษา') + '</button>' : '') +
+    (hasKey ? '' : '<button class="btn line block" style="margin-top:8px" onclick="closeSheet();keySheet()">' + T('ให้แปลในแอปเลย: ใส่คีย์ Gemini (ฟรี)') + '</button>'));
+  if (!hasKey) return;
+  var out = document.getElementById('scanout');
+  gemini({ contents: [{ role: 'user', parts: [{ text: 'อ่านข้อความในภาพแล้วแปลเป็นภาษาไทย สั้น อ่านง่าย ถ้าเป็นเมนูหรือป้ายราคาให้บอกราคาด้วย ถ้าไม่มีข้อความให้บอกว่าในภาพคืออะไร' }, { inline_data: { mime_type: 'image/jpeg', data: data.split(',')[1] } }] }] })
+    .then(function (x) { out.innerHTML = rich(x); })
+    .catch(function () { out.textContent = T('แปลไม่ได้ ตรวจคีย์หรือเน็ตแล้วลองใหม่'); });
+}
 function topHTML(t) {
   var city = t ? t.city : '';
   return '<div class="top"><form onsubmit="findPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + (city ? ' · ' + esc(city) : '') + '"></form>' +
@@ -553,10 +664,9 @@ function findPlace(q) {
   var t = currentTrip();
   if (q.trim()) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + (t ? ' ' + t.city : '')), '_blank');
 }
-function nextChips() {
-  return '<div class="h">' + T('ไปไหนต่อ') + '</div><div class="strip">' + sortedTrips().map(function (t) {
-    return '<a class="pill" href="#trip/' + esc(t.id) + '"><span class="dot" data-cover="' + esc(t.id) + '"></span><span><small>' + esc(countdown(t)) + '</small><b>' + esc(t.name) + '</b></span></a>';
-  }).join('') + '<a class="pill" href="#trips"><span class="dot plus">＋</span><span><small>' + T('ทริป') + '</small><b>' + T('เพิ่มทริป') + '</b></span></a></div>';
+function nextCards() {
+  return '<div class="h">' + T('ไปไหนต่อ') + '</div><div class="strip trips">' + sortedTrips().map(function (t) { return coverHTML(t, 170, true); }).join('') +
+    '<a class="addtrip" href="#trips"><b>＋</b>' + T('เพิ่มทริป') + '</a></div>';
 }
 function viewToday() {
   var now = new Date(), t = currentTrip(), live = t && dayDiff(parseD(t.start), now) >= 0 && dayDiff(parseD(t.start), now) < t.days;
@@ -580,7 +690,7 @@ function viewToday() {
     if (c) weatherRow(c.lat, c.lon, ymd(now), document.getElementById('wx'));
     return;
   }
-  app.innerHTML = topHTML(t) + '<div class="pad">' + date + nextChips() + '</div><div id="sug"></div>';
+  app.innerHTML = topHTML(t) + '<div class="pad">' + date + nextCards() + '</div><div id="sug"></div>';
   suggest(t);
 }
 // ที่ดังของเมือง: Wikidata รัศมี 8 กม. · ความดัง = จำนวนภาษาที่มีบทความ
@@ -685,44 +795,89 @@ function suggest(t) {
 
 // ---------- รอบตัว ----------
 var byPop = false;
+// หมวดเดียวกับแอป iPhone · ค่าว่าง = ที่เที่ยวจาก Wikipedia (มีรูปและยอดอ่าน) · ที่เหลือ OpenStreetMap ผ่าน Photon
+var KINDS = { 'เด่น ๆ': '', 'สถานที่ท่องเที่ยว': '', 'ห้าง': 'shop:mall shop:department_store', 'ของฝาก': 'shop:gift shop:souvenir shop:confectionery',
+  'ที่พัก': 'tourism:hotel tourism:hostel tourism:guest_house', 'ร้านอาหาร': 'amenity:restaurant', 'วัด': 'amenity:place_of_worship', 'คาเฟ่': 'amenity:cafe',
+  'ตลาด': 'amenity:marketplace', 'พิพิธภัณฑ์': 'tourism:museum', 'สถานีรถไฟ': 'railway:station',
+  'ร้านสะดวกซื้อ': 'shop:convenience', 'ร้านขายยา': 'amenity:pharmacy shop:chemist', 'ATM': 'amenity:atm' };
+var nearKind = 'เด่น ๆ', nearR = 3, osmCache = {};
+function kindOf(q) {
+  var words = [[/สะดวกซื้อ|เซเว่น/, 'ร้านสะดวกซื้อ'], [/ร้านยา|ขายยา|เภสัช/, 'ร้านขายยา'], [/atm|กดเงิน/i, 'ATM'], [/กิน|ข้าว|หิว|อาหาร|อร่อย|ราเมง|ซูชิ/, 'ร้านอาหาร'],
+    [/กาแฟ|คาเฟ่|ขนม/, 'คาเฟ่'], [/พัก|โรงแรม|นอน/, 'ที่พัก'], [/รถไฟ|สถานี|เมโทร|subway/i, 'สถานีรถไฟ'], [/ของฝาก/, 'ของฝาก'],
+    [/ห้าง|ช้อป|ซื้อของ/, 'ห้าง'], [/ตลาด/, 'ตลาด'], [/(^|[^ห])วัด|ศาลเจ้า/, 'วัด'], [/พิพิธภัณฑ์|มิวเซียม/, 'พิพิธภัณฑ์']];
+  var w = words.filter(function (x) { return x[0].test(q); })[0];
+  return w ? w[1] : null;
+}
+function findPlaces(kind, p, r) {
+  var tag = KINDS[kind];
+  if (!tag) return geo(p.lat, p.lon, r * 1000, 60);
+  var key = kind + p.lat.toFixed(3) + ',' + p.lon.toFixed(3) + ':' + r;
+  if (osmCache[key]) return Promise.resolve(osmCache[key]);
+  // shortcut: Photon ให้ใกล้สุดไม่เกิน 50 ที่ต่อครั้ง และไม่มียอดความนิยม
+  var u = 'https://photon.komoot.io/reverse?lat=' + p.lat + '&lon=' + p.lon + '&radius=' + r + '&limit=50&lang=en&' +
+    tag.split(' ').map(function (x) { return 'osm_tag=' + x; }).join('&');
+  return fetch(u, { signal: AbortSignal.timeout(15000) })
+    .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+    .then(function (j) {
+      var seen = {};
+      return osmCache[key] = j.features.map(function (f) {
+        var t = f.properties, c = f.geometry.coordinates;
+        return { title: t.name || kind, lat: c[1], lon: c[0], img: '', desc: kind, views: 0 };
+      }).filter(function (x) { var k = x.title === kind ? x.lat + ',' + x.lon : x.title; return seen[k] ? false : (seen[k] = true); });
+    });
+}
+function legStr(p, x) {
+  var k = km(p, x), walk = k <= 1.5;
+  var m = walk ? Math.round(k / 4.5 * 60) + 1 : travelMin({ lat: 0, lon: 0 }, { lat: k / 111.2, lon: 0 });
+  return distStr(k) + ' · ' + (walk ? T('เดิน {0} นาที', m) : T('~{0} นาที', m));
+}
+function mapsURL(x) { return 'https://maps.apple.com/?q=' + encodeURIComponent(x.title) + '&ll=' + x.lat + ',' + x.lon; }
+function nearAsk(q) {
+  if (!q.trim()) return;
+  var k = kindOf(q);
+  if (k) { nearKind = k; route(); } else findPlace(q);
+}
 function viewNear() {
-  app.innerHTML = head(T('รอบตัว')) + '<div class="pad"><div id="nmap" class="map" style="height:260px"></div><div style="margin:12px 0 4px">' +
-    [['ร้านอาหาร', 'restaurant'], ['คาเฟ่', 'cafe'], ['สถานีรถไฟ', 'train station'], ['ร้านสะดวกซื้อ', 'convenience store'], ['ร้านขายยา', 'pharmacy'], ['ATM', 'ATM']].map(function (c) {
-      return '<a class="chip" href="#" data-q="' + c[1] + '">🔎 ' + T(c[0]) + '</a>';
-    }).join('') + '</div><div class="seg" style="margin:6px 0 12px"><button class="' + (byPop ? '' : 'on') + '" onclick="byPop=false;route()">' + T('ใกล้สุดก่อน') + '</button><button class="' + (byPop ? 'on' : '') + '" onclick="byPop=true;route()">' + T('น่าไปสุดก่อน') + '</button></div><div id="nlist" class="card list"><div class="it muted">…</div></div></div>';
   var t = currentTrip();
-  locate().then(function (p) { return p || (t ? center(t) : null); }).then(function (p) {
-    var list = document.getElementById('nlist'); if (!list) return;
+  var seg = function (items) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '" onclick="' + x[2] + ';route()">' + x[0] + '</button>'; }).join('') + '</div>'; };
+  app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + (t ? flag(t.country) + ' ' + esc(t.city) : T('รอบตัว')) + '</div></div><div class="pad">' +
+    '<div class="card box"><form onsubmit="nearAsk(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('พิมพ์ถาม เช่น สถานีรถไฟใกล้สุดอยู่ไหน')) + '"></form>' +
+    '<div class="strip kinds">' + Object.keys(KINDS).map(function (k) { return '<button class="chip' + (k === nearKind ? ' on' : '') + '" onclick="nearKind=\'' + k + '\';route()">' + T(k) + '</button>'; }).join('') + '</div>' +
+    seg([1, 2, 3, 5, 10].map(function (r) { return [r + ' ' + T('กม.'), r === nearR, 'nearR=' + r]; })) +
+    seg([[T('ใกล้สุดก่อน'), !byPop, 'byPop=false'], [T('น่าไปสุดก่อน'), byPop, 'byPop=true']]) +
+    '</div><div id="nnote" class="muted small" style="margin:8px 4px"></div><div id="nlist" class="card list"><div class="it muted">…</div></div></div>';
+  var on = document.querySelector('.kinds .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 60;
+  var list = document.getElementById('nlist'), usingCity = false;
+  locate().then(function (p) { if (p) return p; usingCity = true; return t ? center({ city: t.city, items: [] }) : null; }).then(function (p) {
+    if (!document.body.contains(list)) return;
     if (!p) { list.innerHTML = '<div class="it muted">' + T('เปิดตำแหน่งเพื่อดูที่แนะนำแถวนี้') + '</div>'; return; }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (a) { a.href = 'https://maps.apple.com/?q=' + encodeURIComponent(a.getAttribute('data-q')) + '&sll=' + p.lat + ',' + p.lon; });
-    geo(p.lat, p.lon, 3000, 40).then(function (a) {
+    document.getElementById('nnote').textContent = usingCity ? T('ยังไม่ได้ตำแหน่งคุณ · ค้นรอบตัวเมือง{0}แทน', t.city) : '📍 ' + T('ค้นรอบตำแหน่งของคุณ');
+    var failed = false;
+    return findPlaces(nearKind, p, nearR).catch(function () { failed = true; return []; }).then(function (a) {
       if (!document.body.contains(list)) return;
-      a = a.slice().sort(byPop ? function (x, y) { return y.views - x.views; } : function (x, y) { return km(p, x) - km(p, y); }).slice(0, 25);
+      a = a.filter(function (x) { return x.lat != null && km(p, x) <= nearR; })
+        .sort(function (x, y) { return (byPop ? y.views - x.views : 0) || km(p, x) - km(p, y); }).slice(0, 40);
       var pts = a.map(function (x, i) { var tr = tier(x.views); return { lat: x.lat, lon: x.lon, n: i + 1, color: tr ? tr[1] : '#12336b', title: x.title }; });
       pts.push({ lat: p.lat, lon: p.lon, n: '', color: '#2563eb', title: T('ตำแหน่งของฉัน') });
-      drawMap('nmap', pts, false);
+      var m = drawMap('nmap', pts, false);
+      if (m) {
+        L.circle([p.lat, p.lon], { radius: nearR * 1000, color: '#12336b', weight: 1, fillOpacity: .07 }).addTo(m);
+        m.fitBounds(L.latLng(p.lat, p.lon).toBounds(nearR * 2000));
+      }
       list.innerHTML = a.length ? a.map(function (x, i) {
         var tr = tier(x.views);
-        return '<a class="it" href="https://maps.apple.com/?q=' + encodeURIComponent(x.title) + '&ll=' + x.lat + ',' + x.lon + '"><div class="pin" style="background:' + (tr ? tr[1] : '#12336b') + ';flex:none">' + (i + 1) + '</div>' +
-          '<div class="ph" style="' + (x.img ? 'background-image:url(&quot;' + esc(x.img) + '&quot;)' : '') + '"></div><div class="grow"><b class="ell" style="display:block">' + esc(x.title) + '</b><div class="muted small">' + distStr(km(p, x)) + '</div>' + popHTML(x.views) + '</div></a>';
-      }).join('') : '<div class="it muted">' + T('ไม่เจอแถวนี้ในระยะ 3 กม.') + '</div>';
+        return '<a class="it" href="' + mapsURL(x) + '"><div class="pin" style="background:' + (tr ? tr[1] : '#12336b') + ';flex:none">' + (i + 1) + '</div>' +
+          (x.img ? '<div class="ph" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '') +
+          '<div class="grow"><b style="display:block">' + esc(x.title) + '</b><div class="muted small">' + legStr(p, x) + '</div>' + popHTML(x.views) + '</div></a>';
+      }).join('') : '<div class="it muted">' + (failed ? T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') : T('ไม่เจอในระยะ {0} กม.', nearR)) + '</div>';
     });
-  });
+  }).catch(function () { if (document.body.contains(list)) list.innerHTML = '<div class="it muted">' + T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') + '</div>'; });
 }
 
 // ---------- ถาม (ส่งไปบอท Hermes ทาง Telegram) ----------
 var BOT = 'zTravell_Bot';
-function askHTML() {
+function askBot(qn) {
   var t = currentTrip();
-  var ideas = ['แถวนี้มีอะไรกินอร่อย ๆ บ้าง', 'พรุ่งนี้อากาศเป็นไง ควรใส่อะไร', 'ช่วยจัดแผนครึ่งวันแถวนี้', 'เดินทางไปจุดต่อไปยังไงดี'];
-  return '<div class="muted" style="margin-bottom:10px">' + T('ถามบอทเที่ยว zTravel ทาง Telegram แนบทริปและตำแหน่งให้เอง') + '</div>' +
-    '<textarea id="askq" rows="4" placeholder="' + esc(T('พิมพ์คำถาม…')) + '"></textarea><div style="margin:10px 0">' +
-    ideas.map(function (x) { return '<a class="chip" href="#" onclick="document.getElementById(\'askq\').value=this.textContent;return false">' + esc(T(x)) + '</a>'; }).join('') +
-    '</div><button class="btn block" style="background:#229ED9" onclick="askBot()">✈️ ' + T('ส่งไป Telegram') + '</button>' +
-    (t ? '<div class="muted small" style="margin-top:10px">' + T('แนบ: {0}', flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(dateRange(t))) + '</div>' : '');
-}
-function askBot() {
-  var qn = document.getElementById('askq').value.trim(), t = currentTrip();
   locate().then(function (p) {
     var ctx = [];
     if (t) ctx.push('ทริป ' + t.name + ' · ' + t.city + ' · ' + dateRange(t));
@@ -835,9 +990,9 @@ function saveDoc(i) {
 function delDoc(i) { var t = currentTrip(); t.docs.splice(i, 1); saveTrips(); closeSheet(); route(); }
 // ---------- เครื่องมือ ----------
 var toolTab = 0;
-function viewTools() {
+function viewTools(n) {
+  if (n !== undefined) toolTab = +n;
   var t = currentTrip(), cc = (t && t.country) || 'TH';
-  var seg = '<div class="seg">' + ['แปลภาษา', 'แปลงเงิน', 'แอปแนะนำ', 'ถาม'].map(function (x, i) { return '<button class="' + (i === toolTab ? 'on' : '') + '" onclick="toolTab=' + i + ';route()">' + T(x) + '</button>'; }).join('') + '</div>';
   var body = '';
   if (toolTab === 0) {
     var tl = TL[cc] || 'en';
@@ -850,15 +1005,13 @@ function viewTools() {
     var cur = CUR[cc];
     body = cur ? '<div class="card" style="padding:14px"><div class="row"><input id="amt" type="number" inputmode="decimal" value="1000" style="flex:1;margin-right:8px" oninput="calc()"><b>' + cur + '</b></div><div id="thb" style="font-size:28px;font-weight:700;margin-top:12px">…</div><div id="rate" class="muted small"></div></div>'
       : '<div class="empty">' + T('ทริปนี้ใช้เงินบาท') + '</div>';
-  } else if (toolTab === 3) {
-    body = askHTML();
   } else {
     var local = APPS[cc] || [], all = APPS['*'].slice();
     if (['TH', 'VN', 'SG', 'MY', 'ID', 'PH', 'KH', 'MM'].indexOf(cc) >= 0) all.splice(2, 0, { id: 647268330, name: 'Grab', why: 'เรียกรถ สั่งอาหาร', store: 'th' });
     var grid = function (a) { return '<div class="card apps">' + a.map(function (x) { return '<a href="https://apps.apple.com/' + x.store + '/app/id' + x.id + '"><i data-app="' + x.id + '" data-store="' + x.store + '"></i>' + esc(x.name) + '<small>' + esc(T(x.why)) + '</small></a>'; }).join('') + '</div>'; };
     body = (local.length ? '<div class="sec">' + T('ดังใน{0}', CC[cc] || cc) + '</div>' + grid(local) : '') + '<div class="sec">' + T(local.length ? 'ใช้ได้ทุกประเทศ' : 'แอปที่ควรมีก่อนเที่ยว') + '</div>' + grid(all);
   }
-  app.innerHTML = head(T('เครื่องมือ'), '#today') + seg + '<div class="pad">' + body + '</div>';
+  app.innerHTML = head(T(['แปลภาษา', 'แปลงเงิน', 'แอปแนะนำ'][toolTab] || 'เครื่องมือ'), '#today') + '<div class="pad">' + body + '</div>';
   if (toolTab === 1 && CUR[cc]) loadRate(CUR[cc]);
   if (toolTab === 2) appIcons();
 }
