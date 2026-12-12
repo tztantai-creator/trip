@@ -107,6 +107,13 @@ nav button.on { color: var(--brand); }
 .lock button { color: #fff; opacity: .75; font-size: 14px; margin-top: 10px; }
 .qg { display: flex; flex-wrap: wrap; margin: 4px -5px 14px; }
 .qg a, .qg div.c { width: calc(50% - 10px); margin: 5px; padding: 12px; min-height: 76px; background: #fff; border: 1px solid var(--line); border-radius: 14px; color: #111; }
+.qg div.wide { width: calc(100% - 10px); }
+.qg .fx { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.qg .fx label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; border-radius: 10px; background: #f2f2f7; }
+.qg .fx label.res { background: rgba(18,51,107,.08); color: var(--brand); }
+.qg .fx input, .qg .fx output { flex: 1; width: 0; min-width: 0; border: 0; padding: 0; background: none; font-size: 20px; font-weight: 700; }
+.qg .fx span { font-size: 14px; font-weight: 600; color: #777; }
+.qg .fx button { width: 34px; height: 34px; flex: none; border: 0; border-radius: 50%; background: rgba(18,51,107,.12); color: var(--brand); font-weight: 700; }
 .qg b { display: block; color: var(--brand); font-size: 13px; }
 .qg big { display: block; font-size: 20px; font-weight: 700; }
 .empty { text-align: center; color: var(--sub); padding: 40px 20px; }
@@ -344,7 +351,7 @@ function center(t) {
 }
 
 // ---------- หน้าจอ ----------
-var TABS = [['today', '☀︎', 'วันนี้'], ['trips', '✈︎', 'ทริป'], ['near', '⌖', 'รอบตัว'], ['content', '📷', 'คอนเทนต์'], ['docs', '🎫', 'ตั๋ว']];
+var TABS = [['today', '☀︎', 'วันนี้'], ['trips', '✈︎', 'ทริป'], ['near', '⌖', 'รอบตัว'], ['content', '📷', 'คอนเทนต์'], ['chat', '💬', 'ถามบอท']];
 var app = document.getElementById('app'), nav = document.getElementById('nav');
 var maps = [];
 function head(title, back, extra) {
@@ -356,7 +363,7 @@ function route() {
   var h = (location.hash || '#today').slice(1).split('/');
   var tab = h[0] === 'trip' ? 'trips' : h[0];
   nav.innerHTML = TABS.map(function (x) { return '<button class="' + (x[0] === tab ? 'on' : '') + '" onclick="location.hash=\'' + x[0] + '\'"><b>' + x[1] + '</b>' + T(x[2]) + '</button>'; }).join('');
-  var f = { today: viewToday, trips: viewTrips, trip: viewTrip, near: viewNear, content: viewContent, tools: viewTools, docs: viewDocs }[h[0]] || viewToday;
+  var f = { today: viewToday, trips: viewTrips, trip: viewTrip, near: viewNear, content: viewContent, tools: viewTools, docs: viewDocs, chat: viewChat }[h[0]] || viewToday;
   f(h[1], h[2]);
   window.scrollTo(0, 0);
   fillCovers(); fillPhotos();
@@ -365,7 +372,7 @@ window.addEventListener('hashchange', route);
 
 function viewTrips() {
   var s = sortedTrips();
-  app.innerHTML = head(T('ทริป'), null, '<button class="icon-btn" onclick="tripSheet()">＋</button>') +
+  app.innerHTML = head(T('ทริป'), null, '<button class="icon-btn" onclick="location.hash=\'docs\'" aria-label="ตั๋ว">🎫</button><button class="icon-btn" onclick="tripSheet()">＋</button>') +
     (s.length ? '<div class="pad">' + s.map(function (t) { return '<div style="margin-bottom:14px">' + coverHTML(t, 220, true) + '</div>'; }).join('') + '</div>'
       : '<div class="empty">' + T('ยังไม่มีทริป') + '<br><br><button class="btn" onclick="tripSheet()">' + T('เพิ่มทริป') + '</button></div>') + langList();
 }
@@ -453,14 +460,61 @@ function locate() {
 var TZ = { JP: 'Asia/Tokyo', CN: 'Asia/Shanghai', KR: 'Asia/Seoul', TW: 'Asia/Taipei', HK: 'Asia/Hong_Kong', VN: 'Asia/Ho_Chi_Minh', SG: 'Asia/Singapore', MY: 'Asia/Kuala_Lumpur', ID: 'Asia/Jakarta', PH: 'Asia/Manila', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', IN: 'Asia/Kolkata', AU: 'Australia/Sydney', US: 'America/New_York', GB: 'Europe/London', FR: 'Europe/Paris', IT: 'Europe/Rome', DE: 'Europe/Berlin', CH: 'Europe/Zurich', NL: 'Europe/Amsterdam', TH: 'Asia/Bangkok' };
 function tzOffset(tz, d) { var p = new Date(d.toLocaleString('en-US', { timeZone: tz })); return Math.round((p - new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }))) / 36e5); }
 function quickTools() {
-  var t = currentTrip(), cc = (t && t.country) || 'TH', cur = CUR[cc], r = cur ? load('rate-' + cur, null) : null, now = new Date(), tz = TZ[cc] || 'Asia/Bangkok', diff = 0, time = '';
-  try { diff = tzOffset(tz, now); time = now.toLocaleTimeString(LOCALE[lang], { timeZone: tz, hour: '2-digit', minute: '2-digit' }); } catch (e) {}
-  if (cur && !r) setTimeout(function () { loadRate(cur); }, 0);
-  return '<div class="qg"><a href="#tools" onclick="toolTab=1"><b>' + T('แปลงเงิน') + '</b>' + (cur && r ? '<span class="muted small">1,000 ' + cur + '</span><big>฿' + Math.round(1000 * r.v).toLocaleString() + '</big>' : '<big>' + (cur || 'THB') + '</big>') + '</a>' +
-    '<div class="c"><b>' + T('เวลาที่นั่น') + '</b><span class="muted small">' + (diff === 0 ? T('เท่าไทย') : diff > 0 ? T('เร็วกว่าไทย {0} ชม.', diff) : T('ช้ากว่าไทย {0} ชม.', -diff)) + '</span><big>' + time + '</big></div>' +
+  var t = currentTrip(), cc = (t && t.country) || 'TH', cur = CUR[cc];
+  if (cur && !load('rate-' + cur, null)) setTimeout(function () { loadRate(cur); }, 0);
+  setTimeout(qcalc, 0);
+  var toB = load('toBaht', true);
+  var money = '<div class="c wide"><b>' + T('แปลงเงิน') + '</b>' + (cur ? '<div class="fx"><label><input id="qa" inputmode="decimal" value="' + esc(load('homeAmt', '1000')) + '" oninput="save(\'homeAmt\',this.value);qcalc()"><span>' + (toB ? cur : 'THB') + '</span></label>' +
+    '<button onclick="save(\'toBaht\',!load(\'toBaht\',true));route()" aria-label="สลับฝั่ง">⇆</button><label class="res"><output id="qr" data-cur="' + cur + '">—</output><span>' + (toB ? 'THB' : cur) + '</span></label></div>' : '<big>THB</big>') + '</div>';
+  var spent = t ? load('exp-' + t.id, []).reduce(function (n, x) { return n + x.baht; }, 0) : 0;
+  return '<div class="qg">' + money +
     '<a href="#tools" onclick="toolTab=0"><b>' + T('แปลภาษา') + '</b><span class="muted small">' + T('พิมพ์ไทย ยื่นจอให้อ่าน') + '</span></a>' +
-    '<a href="#tools" onclick="toolTab=3"><b>' + T('ถามบอท') + '</b><span class="muted small">' + T('ร้านแถวนี้ เดินทางยังไง') + '</span></a></div>';
+    '<a href="https://translate.google.com/?sl=auto&tl=th&op=images" target="_blank" rel="noopener"><b>' + T('สแกนแปล') + '</b><span class="muted small">' + T('เมนู ป้าย ด้วย Google แปลภาพ') + '</span></a>' +
+    '<a href="#today" onclick="expSheet();return false"><b>' + T('ค่าใช้จ่าย') + '</b><big>฿' + Math.round(spent).toLocaleString() + '</big></a>' +
+    '<a href="#today" onclick="sosSheet();return false"><b>' + T('ฉุกเฉิน') + '</b><big>' + T('ตำรวจ') + ' ' + (SOS[cc] || ['112'])[0] + '</big></a></div>';
 }
+function qcalc() {
+  var o = document.getElementById('qr'); if (!o) return;
+  var r = load('rate-' + o.dataset.cur, null), a = parseFloat(document.getElementById('qa').value);
+  if (!r || isNaN(a)) { o.textContent = '—'; return; }
+  var v = load('toBaht', true) ? a * r.v : a / r.v;
+  o.textContent = v.toLocaleString(undefined, { maximumFractionDigits: v < 100 ? 2 : 0 });
+}
+// ค่าใช้จ่ายต่อทริป เก็บในเครื่อง
+function expSheet() {
+  var t = currentTrip(); if (!t) return tripSheet();
+  var cur = CUR[t.country], r = cur ? load('rate-' + cur, null) : null;
+  var rows = load('exp-' + t.id, []).map(function (x, i) { return '<div class="row" style="margin:8px 0"><span style="flex:1">' + esc(x.n) + '</span><b style="margin-right:12px">฿' + Math.round(x.baht).toLocaleString() + '</b><button onclick="expDel(' + i + ')" aria-label="ลบ">✕</button></div>'; }).join('');
+  sheet('<div class="sec" style="margin-top:0">' + T('ค่าใช้จ่าย') + '</div>' + rows + '<div class="field"><input id="e-n" placeholder="' + T('รายการ') + '"></div><div class="row"><input id="e-a" type="number" inputmode="decimal" placeholder="' + T('จำนวน') + '" style="flex:1;margin-right:8px"><select id="e-c" style="width:auto">' +
+    (r ? '<option>' + cur + '</option>' : '') + '<option>THB</option></select></div><button class="btn" style="margin-top:12px" onclick="expAdd()">' + T('เพิ่ม') + '</button>');
+}
+function expAdd() {
+  var t = currentTrip(), a = parseFloat(document.getElementById('e-a').value), c = document.getElementById('e-c').value;
+  if (!(a > 0)) return;
+  var list = load('exp-' + t.id, []);
+  list.push({ n: document.getElementById('e-n').value || T('รายการ'), baht: c === 'THB' ? a : a * load('rate-' + c, null).v });
+  save('exp-' + t.id, list); closeSheet(); route(); expSheet();
+}
+function expDel(i) {
+  var t = currentTrip(), list = load('exp-' + t.id, []);
+  list.splice(i, 1); save('exp-' + t.id, list); closeSheet(); route(); expSheet();
+}
+// [ตำรวจ, รถพยาบาล, สถานทูตไทย] ชุดเดียวกับ TripMate/Expenses.swift
+var SOS = { JP: ['110', '119', '+81 3-5789-2433'], CN: ['110', '120', '+86 10-8531-8700'], KR: ['112', '119', '+82 2-795-3098'], TW: ['110', '119', '+886 2-2581-1979'], HK: ['999', '999', '+852 2521-6481'], VN: ['113', '115', '+84 24-3823-5092'], SG: ['999', '995', '+65 6737-2475'], MY: ['999', '999', '+60 3-2148-8222'], NL: ['112', '112', '+31 70-345-2088'], FR: ['17', '15', '+33 1-56-26-50-50'], IT: ['112', '118', '+39 06-8622-051'], DE: ['110', '112', '+49 30-794-810'], GB: ['999', '999', '+44 20-7589-2944'], US: ['911', '911', '+1 202-944-3600'], AU: ['000', '000', '+61 2-6206-0100'] };
+function sosSheet() {
+  var t = currentTrip(), n = SOS[(t && t.country) || ''] || ['112', '112', ''];
+  sheet('<div class="sec" style="margin-top:0">' + T('ฉุกเฉิน') + '</div>' + [['ตำรวจ', n[0]], ['รถพยาบาล / ดับเพลิง', n[1]], ['สถานทูตไทย', n[2]]].filter(function (x) { return x[1]; }).map(function (x) {
+    return '<a class="row" style="margin:12px 0" href="tel:' + x[1].replace(/[^0-9+]/g, '') + '"><span style="flex:1">' + T(x[0]) + '</span><b style="font-size:20px">' + x[1] + '</b></a>';
+  }).join('') + '<div class="muted small">' + T('แตะเพื่อโทร · 112 ใช้ได้เกือบทุกประเทศจากมือถือ') + '</div>');
+}
+function clockHTML() {
+  var t = currentTrip(); if (!t) return '';
+  try {
+    var tz = TZ[t.country] || 'Asia/Bangkok', now = new Date(), d = tzOffset(tz, now);
+    return '<span class="muted" style="font-weight:600">🕘 ' + now.toLocaleTimeString(LOCALE[lang], { timeZone: tz, hour: '2-digit', minute: '2-digit' }) + (d ? ' (' + (d > 0 ? '+' : '') + d + ' ' + T('ชม.') + ')' : '') + '</span>';
+  } catch (e) { return ''; }
+}
+function viewChat() { app.innerHTML = head(T('ถามบอท')) + '<div class="pad">' + askHTML() + '</div>'; }
 function viewToday() {
   var now = new Date(), t = currentTrip(), live = t && dayDiff(parseD(t.start), now) >= 0 && dayDiff(parseD(t.start), now) < t.days;
   var date = quickTools() + '<div class="muted" style="margin:-2px 0 12px">' + esc(fmt(now, { weekday: 'long', day: 'numeric', month: 'long' })) + '</div>';
@@ -477,13 +531,13 @@ function viewToday() {
         (!nowIn && go <= mins ? '<div class="warn" style="background:#fff">' + T('ควรออกเดินทางแล้ว') + '</div>' : '') +
         '<div style="margin-top:10px"><a class="btn mini" href="' + navURL(it) + '">' + T('นำทาง') + '</a></div></div>';
     } else card = '<div class="card" style="padding:16px">' + T('วันนี้เที่ยวครบแล้ว 🎉') + '</div>';
-    app.innerHTML = head(T('วันนี้')) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:8px">' + flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) + '</div><div id="wx" style="margin-bottom:12px"></div>' + card +
+    app.innerHTML = head(T('วันนี้'), null, clockHTML()) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:8px">' + flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) + '</div><div id="wx" style="margin-bottom:12px"></div>' + card +
       '<div class="sec">' + T('แผนวันนี้') + '</div>' + items.map(function (it, n) { return timelineRow(t, it, n + 1, n === items.length - 1, true); }).join('') + '</div>';
     var c = items.filter(function (x) { return x.lat != null; })[0];
     if (c) weatherRow(c.lat, c.lon, ymd(now), document.getElementById('wx'));
     return;
   }
-  app.innerHTML = head(T('วันนี้')) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:12px">' + T('วันนี้ยังไม่มีแผน') + '</div>' +
+  app.innerHTML = head(T('วันนี้'), null, clockHTML()) + '<div class="pad">' + date + '<div class="muted" style="margin-bottom:12px">' + T('วันนี้ยังไม่มีแผน') + '</div>' +
     (t ? coverHTML(t, 240, true) : '<button class="btn block" onclick="tripSheet()">' + T('เพิ่มทริป') + '</button>') + '</div><div id="sug"></div>';
   suggest(t);
 }
@@ -778,7 +832,7 @@ function doTranslate() {
 var rate = null;
 function loadRate(cur) {
   var saved = load('rate-' + cur, null);
-  var show = function (r) { rate = r; calc(); var el = document.getElementById('rate'); if (el) el.textContent = T('เรต 1 {0} = {1} บาท · อัปเดต {2}', cur, r.v.toFixed(4), r.d); };
+  var show = function (r) { rate = r; calc(); qcalc(); var el = document.getElementById('rate'); if (el) el.textContent = T('เรต 1 {0} = {1} บาท · อัปเดต {2}', cur, r.v.toFixed(4), r.d); };
   if (saved) show(saved);
   fetch('https://open.er-api.com/v6/latest/' + cur).then(function (x) { return x.json(); }).then(function (j) {
     if (j.rates && j.rates.THB) { var r = { v: j.rates.THB, d: fmt(new Date(), { day: 'numeric', month: 'short' }) }; save('rate-' + cur, r); show(r); }

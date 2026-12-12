@@ -1,5 +1,5 @@
 // เก็บตัวแอป + ทริปที่ล็อกไว้ในมือถือ: ไม่มีเน็ตก็เปิดดูแผนได้
-const CACHE = 'trip-v2';
+const CACHE = 'trip-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'i18n.js', 'apps.js', 'phrases.js', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'data.enc.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
