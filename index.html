@@ -24,7 +24,7 @@ a { color: var(--brand); text-decoration: none; }
 button { font: inherit; border: 0; background: none; color: var(--brand); cursor: pointer; padding: 0; }
 input, select, textarea { font: inherit; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #111; -webkit-appearance: none; }
 textarea { resize: none; }
-#app { padding-bottom: calc(70px + env(safe-area-inset-bottom)); min-height: 100vh; }
+#app { padding-bottom: calc(88px + env(safe-area-inset-bottom)); min-height: 100vh; }
 header { position: sticky; top: 0; z-index: 500; background: rgba(245,246,248,.94); -webkit-backdrop-filter: blur(12px); padding: calc(10px + env(safe-area-inset-top)) 16px 8px; display: flex; align-items: center; }
 header h1 { font-size: 26px; margin: 0; flex: 1; letter-spacing: -.3px; }
 header .back { font-size: 17px; margin-right: 8px; }
@@ -157,6 +157,43 @@ nav button.on { color: var(--brand); }
 .qg b { display: block; color: var(--brand); font-size: 13px; }
 .qg big { display: block; font-size: 20px; font-weight: 700; }
 .empty { text-align: center; color: var(--sub); padding: 40px 20px; }
+nav { left: 14px; right: 14px; bottom: calc(8px + env(safe-area-inset-bottom)); border: 1px solid #fff; border-radius: 34px; box-shadow: 0 4px 22px rgba(0,0,0,.13); padding: 4px; }
+nav button { color: #111; border-radius: 28px; padding: 6px 0 5px; }
+nav button.on { background: #ececee; }
+nav svg { display: block; width: 25px; height: 25px; margin: 0 auto 1px; fill: currentColor; }
+nav svg .ln { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+body.white { background: #fff; }
+header.mid { justify-content: center; position: sticky; background: rgba(255,255,255,.94); min-height: 56px; }
+body.white header.mid h1 { font-size: 17px; flex: none; }
+.gear { position: absolute; right: 14px; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.14); display: flex; align-items: center; justify-content: center; color: var(--brand); z-index: 3; }
+.gear svg, .box form svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.chat { gap: 8px; }
+.chat > b { font-size: 17px; margin-top: 18px; }
+.idea { background: #d8dee9; font-weight: 400; font-size: 16px; padding: 8px 15px; }
+.spot { background: #f2f2f7; border: 0; border-radius: 18px; }
+.thumb { position: relative; flex: none; width: 92px; height: 70px; border-radius: 10px; overflow: hidden; background: #dfe5ef; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb s { position: absolute; left: 41px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; border: 2px solid #fff; }
+.thumb u { position: absolute; left: 4px; bottom: 2px; font-size: 9px; text-decoration: none; color: #555; background: rgba(255,255,255,.75); border-radius: 4px; padding: 0 4px; }
+.ask { bottom: calc(74px + env(safe-area-inset-bottom)); }
+body.white .ask { background: rgba(255,255,255,.96); }
+.ask input:placeholder-shown + button { background: #b4b4b6; }
+.nmap .map { height: 370px; }
+.nmap .gear { top: calc(62px + env(safe-area-inset-top)); }
+.mtitle { background: rgba(255,255,255,.75); }
+.box { border: 0; border-radius: 24px; padding: 2px 0 1px; margin-top: 14px; }
+.box form { display: flex; align-items: center; gap: 8px; margin: 0 16px; padding: 0; border-bottom: 1px solid var(--line); }
+.box input { flex: 1; background: none; border-radius: 0; padding: 15px 0; outline: none; }
+.box form button { color: #8e8e93; }
+.strip.kinds { margin: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+.kinds .chip { background: #eef0f3; border: 0; color: #555; padding: 9px 16px; border-radius: 22px; }
+.kinds .chip.on { background: #d8dee9; color: var(--brand); font-weight: 700; }
+.box .seg { margin-top: 12px; }
+.spotrow { align-items: center; gap: 10px; }
+.spotrow .pin { flex: none; }
+.spotrow .grow { flex: 1; min-width: 0; }
+.spotrow b { display: block; color: var(--brand); line-height: 1.35; }
+.go { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--brand); color: var(--brand); font-style: normal; font-size: 13px; display: flex; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
@@ -391,7 +428,12 @@ function center(t) {
 }
 
 // ---------- หน้าจอ ----------
-var TABS = [['today', '☀︎', 'วันนี้'], ['trips', '✈︎', 'ทริป'], ['near', '⌖', 'รอบตัว'], ['content', '📷', 'คอนเทนต์'], ['chat', '💬', 'ถามบอท']];
+var TABS = [
+  ['today', '<circle cx="12" cy="12" r="5"/><path class="ln" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2 2M17.4 17.4l2 2M4.6 19.4l2-2M17.4 6.6l2-2"/>', 'วันนี้'],
+  ['trips', '<path d="M9 3h6a2 2 0 012 2v2h3a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2h3V5a2 2 0 012-2zm0 2v2h6V5z"/>', 'ทริป'],
+  ['near', '<path d="M2 5.5l6-2.5v15.5L2 21zM9 3l6 2.5V21l-6-2.5zM16 5.5L22 3v15.5L16 21z"/>', 'รอบตัว'],
+  ['content', '<path d="M8.5 4h7L17 7h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V9a2 2 0 012-2h3zM12 9a4.2 4.2 0 100 8.4A4.2 4.2 0 0012 9z"/>', 'คอนเทนต์'],
+  ['chat', '<path d="M2 3h13v10H8l-4 3.5V13H2zM17 8h5v10h-2v3.5L16 18H9v-3h8z"/>', 'ถามบอท']];
 var app = document.getElementById('app'), nav = document.getElementById('nav');
 var maps = [];
 function head(title, back, extra) {
@@ -402,7 +444,8 @@ function route() {
   maps.forEach(function (m) { m.remove(); }); maps = [];
   var h = (location.hash || '#today').slice(1).split('/');
   var tab = h[0] === 'trip' ? 'trips' : h[0];
-  nav.innerHTML = TABS.map(function (x) { return '<button class="' + (x[0] === tab ? 'on' : '') + '" onclick="location.hash=\'' + x[0] + '\'"><b>' + x[1] + '</b>' + T(x[2]) + '</button>'; }).join('');
+  document.body.className = h[0] === 'chat' ? 'white' : '';
+  nav.innerHTML = TABS.map(function (x) { return '<button class="' + (x[0] === tab ? 'on' : '') + '" onclick="location.hash=\'' + x[0] + '\'"><svg viewBox="0 0 24 24" fill-rule="evenodd">' + x[1] + '</svg>' + T(x[2]) + '</button>'; }).join('');
   var f = { today: viewToday, trips: viewTrips, trip: viewTrip, near: viewNear, content: viewContent, tools: viewTools, docs: viewDocs, chat: viewChat }[h[0]] || viewToday;
   f(h[1], h[2]);
   window.scrollTo(0, 0);
@@ -469,7 +512,7 @@ function drawMap(id, pts, line) {
   pts = pts.filter(function (p) { return p.lat != null; });
   if (!el || !window.L || !pts.length) return null;
   var m = L.map(el, { zoomControl: false, attributionControl: true });
-  var street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+  var street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' }).addTo(m);
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
   // ปุ่มสลับแผนที่ / ดาวเทียม (เว็บทำ 3D แบบ Apple Maps ไม่ได้)
   var Tog = L.Control.extend({ onAdd: function () {
@@ -482,7 +525,7 @@ function drawMap(id, pts, line) {
       .addTo(m).bindPopup(esc(p.title));
   });
   if (line && pts.length > 1) L.polyline(pts.map(function (p) { return [p.lat, p.lon]; }), { color: '#12336b', weight: 3, dashArray: '6 6' }).addTo(m);
-  if (pts.length > 1) m.fitBounds(pts.map(function (p) { return [p.lat, p.lon]; }), { padding: [24, 24], maxZoom: 15 }); else m.setView([pts[0].lat, pts[0].lon], 14);
+  if (pts.length > 1) m.fitBounds(pts.map(function (p) { return [p.lat, p.lon]; }), { padding: [24, 24], maxZoom: 15, animate: false }); else m.setView([pts[0].lat, pts[0].lon], 14);
   maps.push(m);
   return m;
 }
@@ -587,13 +630,14 @@ function keySheet() {
 function rich(x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
 function msgHTML(m) {
   return '<div class="bub' + (m.me ? ' me' : '') + '">' + rich(m.text) + '</div>' + (m.spots || []).map(function (x) {
-    return '<a class="spot" href="' + mapsURL(x) + '">' + (x.img ? '<img src="' + esc(x.img) + '" onerror="retryImg(this)">' : '') +
+    return '<a class="spot" href="' + mapsURL(x) + '">' + thumb(x) +
       '<span class="grow"><b>' + esc(x.title) + '</b><small>' + esc(x.desc || '') + '</small><small>' + x.leg + '</small></span><em>➤</em></a>';
   }).join('') + (m.tg ? '<button class="idea" data-q="' + esc(m.tg) + '" onclick="askBot(this.dataset.q)">✈️ ' + T('ถามต่อทาง Telegram') + '</button>' : '');
 }
 function viewChat() {
   var t = currentTrip(), city = t ? t.city : '';
-  app.innerHTML = head(t ? flag(t.country) + ' ' + city : T('ถามบอท'), null, '<button class="icon-btn" onclick="keySheet()" aria-label="' + T('ตั้งค่า AI') + '">⚙︎</button>') +
+  app.innerHTML = '<header class="mid"><h1 class="ell">' + (t ? flag(t.country) + ' ' + esc(city) : T('ถามบอท')) + '</h1><button class="gear" onclick="keySheet()" aria-label="' + T('ตั้งค่า AI') + '">' +
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 2.5h3.4l.5 2.6 1.6.9 2.5-.9 1.7 3-2 1.7v1.9l2 1.7-1.7 3-2.5-.9-1.6.9-.5 2.6h-3.4l-.5-2.6-1.6-.9-2.5.9-1.7-3 2-1.7V9.8L4 8.1l1.7-3 2.5.9 1.6-.9z"/></svg></button></header>' +
     '<div class="pad chat">' + (chat.length ? chat.map(msgHTML).join('') : '<b>' + T('ถามอะไรก็ได้เรื่องเที่ยว') + esc(city) + '</b>' +
       IDEAS.map(function (x) { return '<button class="idea" onclick="chatSend(this.textContent)">' + esc(x) + '</button>'; }).join('')) +
     (chatBusy ? '<div class="bub">…</div>' : '') + '</div>' +
@@ -831,6 +875,16 @@ function legStr(p, x) {
   var m = walk ? Math.round(k / 4.5 * 60) + 1 : travelMin({ lat: 0, lon: 0 }, { lat: k / 111.2, lon: 0 });
   return distStr(k) + ' · ' + (walk ? T('เดิน {0} นาที', m) : T('~{0} นาที', m));
 }
+var PINS = { 'ร้านอาหาร': '#ff9500', 'คาเฟ่': '#ff9500', 'ร้านสะดวกซื้อ': '#ff2d55', 'ห้าง': '#ff2d55', 'ของฝาก': '#ff2d55', 'ตลาด': '#ff2d55', 'สถานีรถไฟ': '#007aff', 'ที่พัก': '#af52de' };
+function thumb(x) {
+  if (x.img) return '<i class="thumb"><img loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)"></i>';
+  var z = 17, n = 256 * Math.pow(2, z), r = x.lat * Math.PI / 180, bg = [];
+  var left = (x.lon + 180) / 360 * n - 46, top = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - 35;
+  for (var i = Math.floor(left / 256); i <= Math.floor((left + 92) / 256); i++)
+    for (var j = Math.floor(top / 256); j <= Math.floor((top + 70) / 256); j++)
+      bg.push('url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + z + '/' + j + '/' + i + ') ' + Math.round(i * 256 - left) + 'px ' + Math.round(j * 256 - top) + 'px/256px 256px no-repeat');
+  return '<i class="thumb map1" style="background:' + bg.join(',') + '"><s></s><u>' + T('แผนที่') + '</u></i>';
+}
 function mapsURL(x) { return 'https://maps.apple.com/?q=' + encodeURIComponent(x.title) + '&ll=' + x.lat + ',' + x.lon; }
 function nearAsk(q) {
   if (!q.trim()) return;
@@ -840,8 +894,8 @@ function nearAsk(q) {
 function viewNear() {
   var t = currentTrip();
   var seg = function (items) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '" onclick="' + x[2] + ';route()">' + x[0] + '</button>'; }).join('') + '</div>'; };
-  app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + (t ? flag(t.country) + ' ' + esc(t.city) : T('รอบตัว')) + '</div></div><div class="pad">' +
-    '<div class="card box"><form onsubmit="nearAsk(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('พิมพ์ถาม เช่น สถานีรถไฟใกล้สุดอยู่ไหน')) + '"></form>' +
+  app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + (t ? flag(t.country) + ' ' + esc(t.city) : T('รอบตัว')) + '</div><button class="gear" onclick="here=null;route()" aria-label="' + T('ตำแหน่งของฉัน') + '"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2 2 7z"/></svg></button></div><div class="pad">' +
+    '<div class="card box"><form onsubmit="nearAsk(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('พิมพ์ถาม เช่น สถานีรถไฟใกล้สุดอยู่ไหน')) + '"><button aria-label="' + T('ค้น') + '"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></form>' +
     '<div class="strip kinds">' + Object.keys(KINDS).map(function (k) { return '<button class="chip' + (k === nearKind ? ' on' : '') + '" onclick="nearKind=\'' + k + '\';route()">' + T(k) + '</button>'; }).join('') + '</div>' +
     seg([1, 2, 3, 5, 10].map(function (r) { return [r + ' ' + T('กม.'), r === nearR, 'nearR=' + r]; })) +
     seg([[T('ใกล้สุดก่อน'), !byPop, 'byPop=false'], [T('น่าไปสุดก่อน'), byPop, 'byPop=true']]) +
@@ -857,18 +911,17 @@ function viewNear() {
       if (!document.body.contains(list)) return;
       a = a.filter(function (x) { return x.lat != null && km(p, x) <= nearR; })
         .sort(function (x, y) { return (byPop ? y.views - x.views : 0) || km(p, x) - km(p, y); }).slice(0, 40);
-      var pts = a.map(function (x, i) { var tr = tier(x.views); return { lat: x.lat, lon: x.lon, n: i + 1, color: tr ? tr[1] : '#12336b', title: x.title }; });
-      pts.push({ lat: p.lat, lon: p.lon, n: '', color: '#2563eb', title: T('ตำแหน่งของฉัน') });
+      var pts = a.map(function (x, i) { var tr = tier(x.views); return { lat: x.lat, lon: x.lon, n: i + 1, color: tr ? tr[1] : PINS[nearKind] || '#12336b', title: x.title }; });
+      pts.push({ lat: p.lat, lon: p.lon, n: '', color: usingCity ? '#8e8e93' : '#007aff', title: usingCity ? t.city : T('ตำแหน่งของฉัน') });
       var m = drawMap('nmap', pts, false);
       if (m) {
-        L.circle([p.lat, p.lon], { radius: nearR * 1000, color: '#12336b', weight: 1, fillOpacity: .07 }).addTo(m);
-        m.fitBounds(L.latLng(p.lat, p.lon).toBounds(nearR * 2000));
+        L.circle([p.lat, p.lon], { radius: nearR * 1000, color: '#3b82f6', weight: 1, fillColor: '#3b82f6', fillOpacity: .08 }).addTo(m);
+        m.fitBounds(L.latLng(p.lat, p.lon).toBounds(nearR * 2000), { animate: false });
       }
       list.innerHTML = a.length ? a.map(function (x, i) {
         var tr = tier(x.views);
-        return '<a class="it" href="' + mapsURL(x) + '"><div class="pin" style="background:' + (tr ? tr[1] : '#12336b') + ';flex:none">' + (i + 1) + '</div>' +
-          (x.img ? '<div class="ph" style="background-image:url(&quot;' + esc(x.img) + '&quot;)"></div>' : '') +
-          '<div class="grow"><b style="display:block">' + esc(x.title) + '</b><div class="muted small">' + legStr(p, x) + '</div>' + popHTML(x.views) + '</div></a>';
+        return '<a class="it spotrow" href="' + mapsURL(x) + '"><div class="pin" style="background:' + (tr ? tr[1] : PINS[nearKind] || '#12336b') + '">' + (i + 1) + '</div>' + thumb(x) +
+          '<div class="grow"><b>' + esc(x.title) + '</b><div class="muted small">' + legStr(p, x) + '</div>' + popHTML(x.views) + '</div><em class="go">➤</em></a>';
       }).join('') : '<div class="it muted">' + (failed ? T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') : T('ไม่เจอในระยะ {0} กม.', nearR)) + '</div>';
     });
   }).catch(function () { if (document.body.contains(list)) list.innerHTML = '<div class="it muted">' + T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') + '</div>'; });
