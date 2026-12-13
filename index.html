@@ -533,12 +533,12 @@ function drawMap(id, pts, line) {
 }
 
 // ---------- วันนี้ ----------
-var here = null;
+var here = null, hereAt = 0;
 function locate() {
   return new Promise(function (ok) {
-    if (here) return ok(here);
+    if (here && Date.now() - hereAt < 300000) return ok(here);
     if (!navigator.geolocation) return ok(null);
-    navigator.geolocation.getCurrentPosition(function (p) { here = { lat: p.coords.latitude, lon: p.coords.longitude }; ok(here); }, function () { ok(null); }, { timeout: 8000, maximumAge: 300000 });
+    navigator.geolocation.getCurrentPosition(function (p) { here = { lat: p.coords.latitude, lon: p.coords.longitude }; hereAt = Date.now(); ok(here); }, function () { ok(here); }, { timeout: 8000, maximumAge: 300000 });
   });
 }
 // การ์ดข้อมูลบนหน้าแรก (แบบ Google Travel): เงิน · เวลาที่นั่น · แปลภาษา · ถามบอท
@@ -704,8 +704,7 @@ function scanShow(data) {
     .catch(function () { out.textContent = T('แปลไม่ได้ ตรวจคีย์หรือเน็ตแล้วลองใหม่'); });
 }
 function topHTML(t) {
-  var city = t ? t.city : '';
-  return '<div class="top"><form onsubmit="searchPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + (city ? ' · ' + esc(city) : '') + '"></form>' +
+  return '<div class="top"><form onsubmit="searchPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + '"></form>' +
     '<div class="sub"><b>' + (t ? flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) : T('วันนี้')) + '</b>' + clockHTML() + '</div></div>';
 }
 // ร้าน/ตลาดชุมชนมีครบใน Google Maps ที่ข้อมูลฟรีในแอปไม่มี
@@ -910,7 +909,7 @@ function nearAsk(q) {
 function viewNear() {
   var t = currentTrip();
   var seg = function (items) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '" onclick="' + x[2] + ';route()">' + x[0] + '</button>'; }).join('') + '</div>'; };
-  app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + (t ? flag(t.country) + ' ' + esc(t.city) : T('รอบตัว')) + '</div><button class="gear" onclick="here=null;route()" aria-label="' + T('ตำแหน่งของฉัน') + '"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2 2 7z"/></svg></button></div><div class="pad">' +
+  app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + T('รอบตัว') + '</div><button class="gear" onclick="here=null;route()" aria-label="' + T('ตำแหน่งของฉัน') + '"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2 2 7z"/></svg></button></div><div class="pad">' +
     '<div class="card box"><form onsubmit="nearAsk(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('พิมพ์ถาม เช่น สถานีรถไฟใกล้สุดอยู่ไหน')) + '"><button aria-label="' + T('ค้น') + '"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></form>' +
     '<div class="strip kinds">' + Object.keys(KINDS).map(function (k) { return '<button class="chip' + (k === nearKind ? ' on' : '') + '" onclick="nearKind=\'' + k + '\';nearQ=\'\';route()">' + T(k) + '</button>'; }).join('') + '</div>' +
     seg([1, 2, 3, 5, 10].map(function (r) { return [r + ' ' + T('กม.'), r === nearR, 'nearR=' + r]; })) +
@@ -922,23 +921,34 @@ function viewNear() {
     if (!document.body.contains(list)) return;
     if (!p) { list.innerHTML = '<div class="it muted">' + T('เปิดตำแหน่งเพื่อดูที่แนะนำแถวนี้') + '</div>'; return; }
     document.getElementById('nnote').textContent = usingCity ? T('ยังไม่ได้ตำแหน่งคุณ · ค้นรอบตัวเมือง{0}แทน', t.city) : '📍 ' + T('ค้นรอบตำแหน่งของคุณ');
-    var failed = false;
-    return findPlaces(nearKind, p, nearR).catch(function () { failed = true; return []; }).then(function (a) {
+    var title = document.querySelector('.mtitle');
+    if (usingCity) title.textContent = flag(t.country) + ' ' + t.city;
+    else whereAmI(p).then(function (w) { if (w && w.name) title.textContent = '📍 ' + w.name; });
+    var failed = false, kind = nearKind;
+    // ชานเมืองมักว่างในระยะใกล้ → ขยายระยะเองจนถึง 10 กม.
+    var search = function (r) {
+      return findPlaces(kind, p, r).catch(function () { failed = true; return []; }).then(function (a) {
+        a = a.filter(function (x) { return x.lat != null && km(p, x) <= r; });
+        return a.length || failed || r >= 10 || !document.body.contains(list) ? { a: a, r: r } : search(r < 5 ? 5 : 10);
+      });
+    };
+    return search(nearR).then(function (res) {
       if (!document.body.contains(list)) return;
-      a = a.filter(function (x) { return x.lat != null && km(p, x) <= nearR; })
-        .sort(function (x, y) { return (byPop ? y.views - x.views : 0) || km(p, x) - km(p, y); }).slice(0, 40);
+      var a = res.a, r = res.r;
+      if (a.length && r > nearR) document.getElementById('nnote').textContent += ' · ' + T('ไม่เจอในระยะ {0} กม.', nearR) + ' → ' + r + ' ' + T('กม.');
+      a = a.sort(function (x, y) { return (byPop ? y.views - x.views : 0) || km(p, x) - km(p, y); }).slice(0, 40);
       var pts = a.map(function (x, i) { var tr = tier(x.views); return { lat: x.lat, lon: x.lon, n: i + 1, color: tr ? tr[1] : PINS[nearKind] || '#12336b', title: x.title }; });
       pts.push({ lat: p.lat, lon: p.lon, n: '', color: usingCity ? '#8e8e93' : '#007aff', title: usingCity ? t.city : T('ตำแหน่งของฉัน') });
       var m = drawMap('nmap', pts, false);
       if (m) {
-        L.circle([p.lat, p.lon], { radius: nearR * 1000, color: '#3b82f6', weight: 1, fillColor: '#3b82f6', fillOpacity: .08 }).addTo(m);
-        m.fitBounds(L.latLng(p.lat, p.lon).toBounds(nearR * 2000), { animate: false });
+        L.circle([p.lat, p.lon], { radius: r * 1000, color: '#3b82f6', weight: 1, fillColor: '#3b82f6', fillOpacity: .08 }).addTo(m);
+        m.fitBounds(L.latLng(p.lat, p.lon).toBounds(r * 2000), { animate: false });
       }
       list.innerHTML = a.length ? a.map(function (x, i) {
         var tr = tier(x.views);
         return '<a class="it spotrow" href="' + mapsURL(x) + '"><div class="pin" style="background:' + (tr ? tr[1] : PINS[nearKind] || '#12336b') + '">' + (i + 1) + '</div>' + thumb(x) +
           '<div class="grow"><b>' + esc(x.title) + '</b><div class="muted small">' + legStr(p, x) + '</div>' + popHTML(x.views) + '</div><em class="go">➤</em></a>';
-      }).join('') : '<div class="it muted">' + (failed ? T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') : T('ไม่เจอในระยะ {0} กม.', nearR)) + '</div>';
+      }).join('') : '<div class="it muted">' + (failed ? T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') : T('ไม่เจอในระยะ {0} กม.', r)) + '</div>';
       var gq = nearQ || (nearKind === 'เด่น ๆ' ? 'ที่เที่ยว' : nearKind);
       list.insertAdjacentHTML('afterbegin', '<a class="it" style="color:var(--brand);font-weight:700" href="' + gmapsURL(gq, p) + '">🔎 ' + esc(T('ไม่เจอที่หา? ค้น “{0}” ใน Google Maps', gq)) + '</a>');
     });
