@@ -171,9 +171,10 @@ body.white header.mid h1 { font-size: 17px; flex: none; }
 .chat > b { font-size: 17px; margin-top: 18px; }
 .idea { background: #d8dee9; font-weight: 400; font-size: 16px; padding: 8px 15px; }
 .spot { background: #f2f2f7; border: 0; border-radius: 18px; }
-.thumb { position: relative; flex: none; width: 92px; height: 70px; border-radius: 10px; overflow: hidden; background: #dfe5ef; }
+.thumb { display: block; position: relative; flex: none; width: 92px; height: 70px; border-radius: 10px; overflow: hidden; background: #dfe5ef; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.thumb s { position: absolute; left: 41px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; border: 2px solid #fff; }
+.gm { font-size: 13px; height: 112px; width: 120px; }
+.thumb s { position: absolute; left: calc(50% - 5px); top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #ff3b30; border: 2px solid #fff; }
 .thumb u { position: absolute; left: 4px; bottom: 2px; font-size: 9px; text-decoration: none; color: #555; background: rgba(255,255,255,.75); border-radius: 4px; padding: 0 4px; }
 .ask { bottom: calc(74px + env(safe-area-inset-bottom)); }
 body.white .ask { background: rgba(255,255,255,.96); }
@@ -701,13 +702,17 @@ function scanShow(data) {
 }
 function topHTML(t) {
   var city = t ? t.city : '';
-  return '<div class="top"><form onsubmit="findPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + (city ? ' · ' + esc(city) : '') + '"></form>' +
+  return '<div class="top"><form onsubmit="searchPlace(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('ค้นหาที่เที่ยว ร้านอาหาร')) + (city ? ' · ' + esc(city) : '') + '"></form>' +
     '<div class="sub"><b>' + (t ? flag(t.country) + ' ' + esc(t.name) + ' · ' + esc(countdown(t)) : T('วันนี้')) + '</b>' + clockHTML() + '</div></div>';
 }
-function findPlace(q) {
+// ร้าน/ตลาดชุมชนมีครบใน Google Maps ที่ข้อมูลฟรีในแอปไม่มี
+function gmapsURL(q, p) { return 'https://www.google.com/maps/search/' + encodeURIComponent(q) + (p ? '/@' + p.lat + ',' + p.lon + ',14z' : ''); }
+function searchPlace(q) {
   var t = currentTrip();
-  if (q.trim()) window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + (t ? ' ' + t.city : '')), '_blank');
+  if (!q.trim()) return;
+  locate().then(function (gps) { location.href = gps ? gmapsURL(q, gps) : gmapsURL(q + (t ? ' ' + t.city : '')); });
 }
+function gmapsTile(q, p) { return '<a class="addtrip gm" href="' + gmapsURL(q, p) + '"><b>＋</b>' + T('ดูใน Google Maps') + '</a>'; }
 function nextCards() {
   return '<div class="h">' + T('ไปไหนต่อ') + '</div><div class="strip trips">' + sortedTrips().map(function (t) { return coverHTML(t, 170, true); }).join('') +
     '<a class="addtrip" href="#trips"><b>＋</b>' + T('เพิ่มทริป') + '</a></div>';
@@ -799,7 +804,7 @@ function whereAmI(p) {
 }
 function tile(x, p, sub) {
   return '<a class="tile" href="https://maps.apple.com/?q=' + encodeURIComponent(x.title) + (x.lat != null ? '&ll=' + x.lat + ',' + x.lon : '&sll=' + p.lat + ',' + p.lon) + '">' +
-    '<div class="im">' + (x.img ? '<img loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)">' : '') + '</div><b>' + esc(x.title) + '</b><small>' + esc(sub || x.desc) + '</small></a>';
+    '<div class="im">' + (x.img ? '<img loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)">' : x.views === 0 ? thumb(x, 158, 112) : '') + '</div><b>' + esc(x.title) + '</b><small>' + esc(sub || x.desc) + '</small></a>';
 }
 // ลำดับไปที่ใกล้สุดถัดไปเรื่อย ๆ เหมือน routeHTML
 function routeStrip(p, a) {
@@ -830,10 +835,16 @@ function suggest(t) {
       '<div class="sec">' + T('ที่เที่ยวดัง · เรียงตามเส้นทาง') + '</div><div id="s-see" class="strip">…</div>' +
       (cq ? '<div class="sec">' + T('ของกินขึ้นชื่อ') + '</div><div id="s-eat" class="strip">…</div>' : '') +
       '<div class="sec">' + T('ตลาดและช้อปปิ้ง') + '</div><div id="s-shop" class="strip">…</div></div>';
-    var put = function (id, a) { var box = document.getElementById(id); if (box) box.innerHTML = a.length ? a.map(function (x) { return tile(x, p); }).join('') : '<div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div>'; };
+    var put = function (id, a, more) { var box = document.getElementById(id); if (box) box.innerHTML = a.map(function (x) { return tile(x, p, x.views === 0 ? distStr(km(p, x)) : ''); }).join('') + (more ? gmapsTile(more, p) : '') || '<div class="it muted">' + T('ยังไม่เจอข้อมูล') + '</div>'; };
     sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . FILTER(?l > 4) ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SEE_CLS + ' }', 10).then(function (a) { var box = document.getElementById('s-see'); if (box) box.innerHTML = routeStrip(p, a); });
     if (cq) sparql('?item wdt:P495 wd:' + cq + ' ; wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* wd:Q746549 .', 8).then(function (a) { put('s-eat', a); });
-    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SHOP_CLS + ' }', 8).then(function (a) { put('s-shop', a); });
+    sparql(around(p) + ' ?item wdt:P18 ?img ; wikibase:sitelinks ?l . ?item wdt:P31/wdt:P279* ?c . VALUES ?c { ' + SHOP_CLS + ' }', 8).then(function (a) {
+      if (a.length) return put('s-shop', a, 'ตลาด');
+      var none = function () { return []; };
+      Promise.all([findPlaces('ตลาด', p, 5).catch(none), findPlaces('ห้าง', p, 5).catch(none)]).then(function (r) {
+        put('s-shop', r[0].concat(r[1]).sort(function (x, y) { return km(p, x) - km(p, y); }).slice(0, 10), 'ตลาด');
+      });
+    });
   });
 }
 
@@ -844,7 +855,7 @@ var KINDS = { 'เด่น ๆ': '', 'สถานที่ท่องเท�
   'ที่พัก': 'tourism:hotel tourism:hostel tourism:guest_house', 'ร้านอาหาร': 'amenity:restaurant', 'วัด': 'amenity:place_of_worship', 'คาเฟ่': 'amenity:cafe',
   'ตลาด': 'amenity:marketplace', 'พิพิธภัณฑ์': 'tourism:museum', 'สถานีรถไฟ': 'railway:station',
   'ร้านสะดวกซื้อ': 'shop:convenience', 'ร้านขายยา': 'amenity:pharmacy shop:chemist', 'ATM': 'amenity:atm' };
-var nearKind = 'เด่น ๆ', nearR = 3, osmCache = {};
+var nearKind = 'เด่น ๆ', nearR = 3, osmCache = {}, nearQ = '';
 function kindOf(q) {
   var words = [[/สะดวกซื้อ|เซเว่น/, 'ร้านสะดวกซื้อ'], [/ร้านยา|ขายยา|เภสัช/, 'ร้านขายยา'], [/atm|กดเงิน/i, 'ATM'], [/กิน|ข้าว|หิว|อาหาร|อร่อย|ราเมง|ซูชิ/, 'ร้านอาหาร'],
     [/กาแฟ|คาเฟ่|ขนม/, 'คาเฟ่'], [/พัก|โรงแรม|นอน/, 'ที่พัก'], [/รถไฟ|สถานี|เมโทร|subway/i, 'สถานีรถไฟ'], [/ของฝาก/, 'ของฝาก'],
@@ -876,27 +887,29 @@ function legStr(p, x) {
   return distStr(k) + ' · ' + (walk ? T('เดิน {0} นาที', m) : T('~{0} นาที', m));
 }
 var PINS = { 'ร้านอาหาร': '#ff9500', 'คาเฟ่': '#ff9500', 'ร้านสะดวกซื้อ': '#ff2d55', 'ห้าง': '#ff2d55', 'ของฝาก': '#ff2d55', 'ตลาด': '#ff2d55', 'สถานีรถไฟ': '#007aff', 'ที่พัก': '#af52de' };
-function thumb(x) {
+function thumb(x, w, h) {
+  w = w || 92; h = h || 70;
   if (x.img) return '<i class="thumb"><img loading="lazy" src="' + esc(x.img) + '" onerror="retryImg(this)"></i>';
   var z = 17, n = 256 * Math.pow(2, z), r = x.lat * Math.PI / 180, bg = [];
-  var left = (x.lon + 180) / 360 * n - 46, top = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - 35;
-  for (var i = Math.floor(left / 256); i <= Math.floor((left + 92) / 256); i++)
-    for (var j = Math.floor(top / 256); j <= Math.floor((top + 70) / 256); j++)
+  var left = (x.lon + 180) / 360 * n - w / 2, top = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - h / 2;
+  for (var i = Math.floor(left / 256); i <= Math.floor((left + w) / 256); i++)
+    for (var j = Math.floor(top / 256); j <= Math.floor((top + h) / 256); j++)
       bg.push('url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + z + '/' + j + '/' + i + ') ' + Math.round(i * 256 - left) + 'px ' + Math.round(j * 256 - top) + 'px/256px 256px no-repeat');
-  return '<i class="thumb map1" style="background:' + bg.join(',') + '"><s></s><u>' + T('แผนที่') + '</u></i>';
+  return '<i class="thumb map1" style="width:' + w + 'px;height:' + h + 'px;background:' + bg.join(',') + '"><s></s><u>' + T('แผนที่') + '</u></i>';
 }
 function mapsURL(x) { return 'https://maps.apple.com/?q=' + encodeURIComponent(x.title) + '&ll=' + x.lat + ',' + x.lon; }
 function nearAsk(q) {
   if (!q.trim()) return;
   var k = kindOf(q);
-  if (k) { nearKind = k; route(); } else findPlace(q);
+  nearQ = q;
+  if (k) { nearKind = k; route(); } else searchPlace(q);
 }
 function viewNear() {
   var t = currentTrip();
   var seg = function (items) { return '<div class="seg">' + items.map(function (x) { return '<button class="' + (x[1] ? 'on' : '') + '" onclick="' + x[2] + ';route()">' + x[0] + '</button>'; }).join('') + '</div>'; };
   app.innerHTML = '<div class="nmap"><div id="nmap" class="map"></div><div class="mtitle">' + (t ? flag(t.country) + ' ' + esc(t.city) : T('รอบตัว')) + '</div><button class="gear" onclick="here=null;route()" aria-label="' + T('ตำแหน่งของฉัน') + '"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2 2 7z"/></svg></button></div><div class="pad">' +
     '<div class="card box"><form onsubmit="nearAsk(this.q.value);return false"><input name="q" type="search" placeholder="' + esc(T('พิมพ์ถาม เช่น สถานีรถไฟใกล้สุดอยู่ไหน')) + '"><button aria-label="' + T('ค้น') + '"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></form>' +
-    '<div class="strip kinds">' + Object.keys(KINDS).map(function (k) { return '<button class="chip' + (k === nearKind ? ' on' : '') + '" onclick="nearKind=\'' + k + '\';route()">' + T(k) + '</button>'; }).join('') + '</div>' +
+    '<div class="strip kinds">' + Object.keys(KINDS).map(function (k) { return '<button class="chip' + (k === nearKind ? ' on' : '') + '" onclick="nearKind=\'' + k + '\';nearQ=\'\';route()">' + T(k) + '</button>'; }).join('') + '</div>' +
     seg([1, 2, 3, 5, 10].map(function (r) { return [r + ' ' + T('กม.'), r === nearR, 'nearR=' + r]; })) +
     seg([[T('ใกล้สุดก่อน'), !byPop, 'byPop=false'], [T('น่าไปสุดก่อน'), byPop, 'byPop=true']]) +
     '</div><div id="nnote" class="muted small" style="margin:8px 4px"></div><div id="nlist" class="card list"><div class="it muted">…</div></div></div>';
@@ -923,6 +936,8 @@ function viewNear() {
         return '<a class="it spotrow" href="' + mapsURL(x) + '"><div class="pin" style="background:' + (tr ? tr[1] : PINS[nearKind] || '#12336b') + '">' + (i + 1) + '</div>' + thumb(x) +
           '<div class="grow"><b>' + esc(x.title) + '</b><div class="muted small">' + legStr(p, x) + '</div>' + popHTML(x.views) + '</div><em class="go">➤</em></a>';
       }).join('') : '<div class="it muted">' + (failed ? T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') : T('ไม่เจอในระยะ {0} กม.', nearR)) + '</div>';
+      var gq = nearQ || (nearKind === 'เด่น ๆ' ? 'ที่เที่ยว' : nearKind);
+      list.insertAdjacentHTML('afterbegin', '<a class="it" style="color:var(--brand);font-weight:700" href="' + gmapsURL(gq, p) + '">🔎 ' + esc(T('ไม่เจอที่หา? ค้น “{0}” ใน Google Maps', gq)) + '</a>');
     });
   }).catch(function () { if (document.body.contains(list)) list.innerHTML = '<div class="it muted">' + T('ค้นไม่ได้ ลองกดหมวดเดิมอีกครั้ง') + '</div>'; });
 }
